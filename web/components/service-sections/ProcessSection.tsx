@@ -1,7 +1,7 @@
 // components/ProcessStepsSection.tsx
 "use client";
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 
 import BadgeAtom from "../atoms/BadgeAtom";
 import HeadingAtom from "../atoms/HeadingAtom";
@@ -18,7 +18,7 @@ type ProcessStepsSectionProps = {
   steps: ProcessStep[];
 };
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, y: 40 },
   visible: (i: number) => ({
     opacity: 1,
@@ -31,7 +31,7 @@ const cardVariants = {
   }),
 };
 
-const arrowVariants = {
+const arrowVariants: Variants = {
   hidden: { opacity: 0, pathLength: 0 },
   visible: (i: number) => ({
     opacity: 1,
