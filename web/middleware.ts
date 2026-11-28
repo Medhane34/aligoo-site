@@ -1,5 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
+import {
+  NextResponse,
+  type NextRequest,
+  type NextFetchEvent,
+} from "next/server";
 
 const isMaintenanceMode = process.env.MAINTENANCE_MODE === "true";
 
@@ -44,27 +48,32 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
   const response = NextResponse.next();
 
   // BFCache Optimization: Ensure public pages are eligible for memory restoration.
-  response.headers.set(
-    "Cache-Control",
-    "public, max-age=0, must-revalidate, stale-while-revalidate=300"
-  );
+  // API responses are excluded: routes like /api/feedback/status are per-visitor
+  // and must keep their own no-store headers.
+  if (!pathname.startsWith("/api")) {
+    response.headers.set(
+      "Cache-Control",
+      "public, max-age=0, must-revalidate, stale-while-revalidate=300",
+    );
+  }
 
   // Set Locale Header for Layout
   const localeMatch = pathname.match(/^\/(en|am)(\/|$)/);
   const locale = localeMatch ? localeMatch[1] : "en";
+
   response.headers.set("x-locale", locale);
 
   // =========================================================================
   // BULLETPROOF SEO GUARDRAIL: Inject noindex on Vercel Domains
   // =========================================================================
   const host = req.headers.get("host");
+
   if (host && host.includes("vercel.app") && response) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   }
 
   return response;
 }
-
 
 export const config = {
   matcher: [

@@ -71,6 +71,10 @@ export const automationClient = createClient({
   apiVersion: "2024-01-01",
   useCdn: false,
   token: process.env.SANITY_API_READ_WRITE_TOKEN,
+  // Without an explicit perspective the API answers with raw documents, so a
+  // post that has an unpublished edit comes back twice (`<id>` and `drafts.<id>`)
+  // and every list on the site renders it twice.
+  perspective: "published",
 });
 
 export const sanityClient = createClient({
@@ -79,6 +83,11 @@ export const sanityClient = createClient({
   apiVersion: "2024-01-01",
   useCdn: false, // Set to false to ensure fresh data, especially for mutations
   token: process.env.SANITY_API_READ_WRITE_TOKEN,
+  // Drafts must never leak into public queries: the default (raw) perspective
+  // returns `<id>` and `drafts.<id>` side by side, which duplicates cards on
+  // the homepage and the blog list, and breaks `[0]`-style single-document
+  // queries whenever a draft happens to sort first.
+  perspective: "published",
   stega: {
     studioUrl:
       process.env.NEXT_PUBLIC_SANITY_STUDIO_URL || "http://localhost:3333",

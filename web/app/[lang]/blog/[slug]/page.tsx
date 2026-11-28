@@ -11,6 +11,8 @@ import ReadingProgress from "@/components/blog/ReadingProgress";
 import ShareButtons from "@/components/blog/ShareButtons";
 import RelatedPosts from "@/components/blog/RelatedPosts";
 import PromotionalCard from "@/components/blog/PromotionalCard";
+import FeedbackCard from "@/components/blog/feedback/FeedbackCard";
+import { getHelpfulCount } from "@/lib/feedback/store";
 import { Lang } from "@/types/BlogPost";
 import { DEFAULT_PROMOTIONAL_CARD } from "@/lib/constants/blogDefaults";
 import { createPageMetadata } from "@/lib/seo";
@@ -20,7 +22,9 @@ const ClientToc = dynamic(() => import("./ClientToc"), { ssr: true });
 
 export const revalidate = 60;
 
-export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: BlogPostPageProps): Promise<Metadata> {
   const { slug, lang } = await params;
   const locale = lang === "am" ? "am" : "en";
   const post = await fetchBlogPostBySlug(slug, locale);
@@ -29,7 +33,9 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     pathnameWithoutLang: `/blog/${slug}`,
     currentLang: locale,
     title: post?.title ?? (locale === "am" ? "ብሎግ | Aligoo" : "Blog | Aligoo"),
-    description: post?.excerpt ?? (locale === "am" ? "ዲጂታል ማርኬቲንግ ጽሑፎች" : "Digital marketing articles"),
+    description:
+      post?.excerpt ??
+      (locale === "am" ? "ዲጂታል ማርኬቲንግ ጽሑፎች" : "Digital marketing articles"),
   });
 }
 
@@ -46,6 +52,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   // Fix: fetchRelatedPosts(currentSlug, categorySlug, lang)
   const relatedPosts = await fetchRelatedPosts(slug, post.category?.slug, lang);
+
+  // Server-rendered so the count is in the HTML: no skeleton, no layout shift.
+  // Cached with the page (revalidate = 60), so it can be a minute old.
+  const helpfulCount = await getHelpfulCount(post._id);
 
   const toc = generateToc(post.body);
 
@@ -175,13 +185,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <span>
                 {post.publishedAt
                   ? new Date(post.publishedAt).toLocaleDateString(
-                    lang === "am" ? "en-ET" : "en-US",
-                    {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    },
-                  )
+                      lang === "am" ? "en-ET" : "en-US",
+                      {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      },
+                    )
                   : "—"}
               </span>
 
@@ -241,6 +251,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <PortableTextRenderer value={post.body} />
               )}
             </article>
+
+            <FeedbackCard
+              articleId={post._id}
+              helpfulCount={helpfulCount}
+              lang={lang}
+              slug={slug}
+            />
 
             {/* Author Bio Section */}
             {post.author && (

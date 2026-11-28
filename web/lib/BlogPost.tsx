@@ -131,6 +131,9 @@ export async function fetchBlogPostBySlug(
   lang: Lang = "en",
 ): Promise<BlogPostDetail | null> {
   const langField = (field: string) => `${field}_${lang}`;
+  // Falls back to the other language so a promotion is never blank.
+  const fallbackField = (field: string) =>
+    `${field}_${lang === "en" ? "am" : "en"}`;
 
   const query = groq`
     *[_type == "post" && slug.current == $slug][0]{
@@ -145,6 +148,49 @@ export async function fetchBlogPostBySlug(
         _type == "image" => {
           ...,
           asset->
+        },
+        _type == "promotionBlock" => {
+          ...,
+          "heading": coalesce(${langField("heading")}, ${fallbackField("heading")}),
+          "description": coalesce(${langField("description")}, ${fallbackField("description")}),
+          "buttonText": coalesce(${langField("buttonText")}, ${fallbackField("buttonText")}),
+          "image": image {
+            ...,
+            "url": asset->url,
+            "dimensions": asset->metadata.dimensions,
+            "lqip": asset->metadata.lqip,
+            "alt": coalesce(${langField("alt")}, ${fallbackField("alt")})
+          },
+          "items": relatedItems[0...3]-> {
+            _id,
+            "title": ${langField("title")},
+            "excerpt": ${langField("excerpt")},
+            "slug": slug.current,
+            publishedAt,
+            "imageUrl": mainImage.asset->url,
+            "category": category-> {
+              _id,
+              title_en,
+              title_am,
+              "slug": slug.current
+            }
+          }
+        },
+        _type == "markdownTable" => {
+          ...,
+          "caption": coalesce(${langField("caption")}, ${fallbackField("caption")})
+        },
+        _type == "checklistBlock" => {
+          ...,
+          "heading": coalesce(${langField("heading")}, ${fallbackField("heading")}),
+          "description": coalesce(${langField("description")}, ${fallbackField("description")}),
+          "completionMessage": coalesce(${langField("completionMessage")}, ${fallbackField("completionMessage")}),
+          "items": items[]{
+            _key,
+            "text": coalesce(${langField("text")}, ${fallbackField("text")}),
+            "detail": coalesce(${langField("detail")}, ${fallbackField("detail")}),
+            "group": coalesce(${langField("group")}, ${fallbackField("group")})
+          }
         },
         markDefs[]{
           ...,
@@ -192,11 +238,17 @@ export async function fetchBlogPostBySlug(
   );
 
   if (post && post.body) {
-    // Calculate reading time: avg 200 words per minute
-    const text = JSON.stringify(post.body);
-    const wordCount = text.split(/\s+/).length;
+    // Reading time from prose only — promotion blocks, images and embeds are
+    // not article words. Avg 200 words per minute.
+    const wordCount = post.body
+      .filter((block: any) => block?._type === "block")
+      .flatMap((block: any) => (block.children ?? []) as any[])
+      .map((child: any) => child?.text ?? "")
+      .join(" ")
+      .split(/\s+/)
+      .filter(Boolean).length;
 
-    post.estimatedReadingTime = Math.ceil(wordCount / 200);
+    post.estimatedReadingTime = Math.max(1, Math.ceil(wordCount / 200));
   }
 
   /* console.log(
@@ -288,5 +340,6 @@ export async function fetchTGPromotion(
 ): Promise<TGPromotionData | null> {
   const query = TG_PROMOTION_QUERY(lang);
   const data = await client.fetch<TGPromotionData | null>(query);
+
   return data ?? null;
 }

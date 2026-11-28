@@ -5,8 +5,6 @@ import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import React from "react";
 import { PortableText, PortableTextComponents } from "@portabletext/react";
 import imageUrlBuilder from "@sanity/image-url";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import YouTube from "react-youtube";
 
 import { client } from "@/src/sanity/client";
@@ -18,6 +16,9 @@ const urlFor = (source: SanityImageSource) =>
     : null;
 
 import { getHeadingId } from "@/lib/utilties/generateToc";
+import ChecklistBlock from "@/components/blog/checklist/ChecklistBlock";
+import PromotionBlock from "@/components/blog/promotion/PromotionBlock";
+import TableBlock from "@/components/blog/table/TableBlock";
 
 const getYouTubeId = (urlOrId: string): string | null => {
   if (/^[\w-]{11}$/.test(urlOrId)) return urlOrId;
@@ -50,19 +51,7 @@ const components: PortableTextComponents = {
         </div>
       );
     },
-    markdownTable: ({ value }) => {
-      if (!value?.markdown) return null;
-
-      return (
-        <div className="overflow-x-auto my-6">
-          <div className="prose prose-sm md:prose-lg max-w-none">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {value.markdown}
-            </ReactMarkdown>
-          </div>
-        </div>
-      );
-    },
+    markdownTable: ({ value }) => <TableBlock value={value} />,
     image: ({ value }) => {
       const imageUrl = value?.asset?.url;
 
@@ -86,6 +75,8 @@ const components: PortableTextComponents = {
         </div>
       );
     },
+    checklistBlock: ({ value }) => <ChecklistBlock value={value} />,
+    promotionBlock: ({ value }) => <PromotionBlock value={value} />,
     tip: ({ value }) => (
       <aside className="rounded bg-blue-100 border-l-4 border-yellow-500 p-4 my-4">
         <strong className="block text-black-800">{value.title}</strong>
@@ -140,6 +131,22 @@ const components: PortableTextComponents = {
       >
         {children}
       </h4>
+    ),
+    h5: ({ children, value }) => (
+      <h5
+        className="text-heading text-base font-semibold my-2 scroll-mt-28"
+        id={getHeadingId(value)}
+      >
+        {children}
+      </h5>
+    ),
+    h6: ({ children, value }) => (
+      <h6
+        className="text-heading text-sm font-semibold my-2 scroll-mt-28"
+        id={getHeadingId(value)}
+      >
+        {children}
+      </h6>
     ),
     blockquote: ({ children }) => (
       <blockquote className="border-l-4 border-indigo-500 pl-4 italic my-4 text-gray-600 dark:text-gray-300">

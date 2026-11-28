@@ -10,8 +10,9 @@ import seofields from 'sanity-plugin-seofields'
 import { workflowManager } from '@multidots/sanity-plugin-workflow-manager'
 import { AligooLogo } from './components/Logo'
 import { CustomNavbar } from './components/CustomNavbar'
+import { PortableTextPlugins } from './plugins/pte/heading-shortcuts'
 import { EarthAmericasIcon } from '@sanity/icons'
-
+import { tableOfContentsPlugin } from 'sanity-plugin-table-of-contents'
 
 const aligooTheme = buildLegacyTheme({
   /* Brand colors */
@@ -44,8 +45,11 @@ export default defineConfig([
     },
 
     plugins: [
-      
 
+      tableOfContentsPlugin({
+        fieldNames: ['body_en', 'body_am', 'body', 'content'], // array and Portable Text fields to include in the TOC
+        documentTypes: ['post'], // document types that get the TOC inspector
+      }),
       seofields(),
       structureTool({
         structure: deskStructure,
@@ -123,6 +127,14 @@ export default defineConfig([
       components: {
         logo: AligooLogo,
         navbar: CustomNavbar,        // This replaces the default navbar
+      },
+    },
+
+    form: {
+      components: {
+        portableText: {
+          plugins: PortableTextPlugins,
+        },
       },
     },
 

@@ -13,6 +13,7 @@ const LazySEOPane = (props: any) =>
 import { pages } from './pages'
 import { services } from './ services'
 import { shared } from './shared'
+import FeedbackDashboard from '../components/FeedbackDashboard'
 
 export default (S: StructureBuilder) =>
   S.list()
@@ -62,4 +63,20 @@ export default (S: StructureBuilder) =>
 
       S.documentTypeListItem('caseStudy').title('Case Studies'),
       S.documentTypeListItem('category').title('Categories'),
+      S.divider(),
+
+      // Reader feedback — dashboard first, raw records second (written by the site, read-only for the team)
+      S.listItem()
+        .title('Article Feedback')
+        .child(
+          S.list()
+            .title('Article Feedback')
+            .items([
+              S.listItem()
+                .title('Dashboard')
+                .id('feedback-dashboard')
+                .child(S.component(FeedbackDashboard).title('Article Feedback Dashboard')),
+              S.documentTypeListItem('feedbackVote').title('All Votes'),
+            ])
+        ),
     ])

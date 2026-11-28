@@ -3,6 +3,8 @@ import { serviceType } from "./serviceType";
 import { caseStudyType } from "./caseStudyType";
 import blockContent from "./objects/blockContent";
 import markdownTable from "./blocks/markdownTable";
+import promotionBlock from "./blocks/promotionBlock";
+import checklistBlock from "./blocks/checklistBlock";
 import tip from "./objects/tip";
 import home_heroSection from "./homepage/home_heroSection";
 import aboutUsSection from "./homepage/aboutUsSection";
@@ -39,12 +41,13 @@ import contractTemplate from "./proposal/contractTemplate";
 import campaign from "./telegram/campaign";
 import subscriber from "./telegram/subscribersMaster";
 import interaction from "./telegram/interaction";
+import { feedbackVote } from "./feedbackVote";
 
 import author from "./author";
 import siteSettings from "./siteSettings";
 import { tgPromotionType } from "./tgPromotionType";
 
-export const schemaTypes = [blockContent, tip, serviceType, caseStudyType, markdownTable, youtubeVideo
+export const schemaTypes = [blockContent, tip, serviceType, caseStudyType, markdownTable, promotionBlock, checklistBlock, youtubeVideo
    // home page 
    , aboutUsSection, statsSection, serviceSection, processSection, whyUsSection, testimonial,
    //about page
@@ -59,5 +62,7 @@ export const schemaTypes = [blockContent, tip, serviceType, caseStudyType, markd
    // Telegram
    campaign, subscriber, interaction,
    // Global
-   siteSettings, tgPromotionType
+   siteSettings, tgPromotionType,
+   // Reader feedback
+   feedbackVote
 ];
