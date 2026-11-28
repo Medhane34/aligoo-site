@@ -32,10 +32,10 @@ const cardVariants: Variants = {
 };
 
 const arrowVariants: Variants = {
-  hidden: { opacity: 0, pathLength: 0 },
+  hidden: { opacity: 0, pathLength: 0 as any },
   visible: (i: number) => ({
     opacity: 1,
-    pathLength: 1,
+    pathLength: 1 as any,
     transition: {
       delay: 0.18 * (i + 1), // Arrow appears after the next card
       duration: 0.5,
