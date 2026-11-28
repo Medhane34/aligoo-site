@@ -54,7 +54,7 @@
     "@sanity/react-loader": "^1.11.11",
     "@sanity/visual-editing": "^2.15.0",
     "@tailwindcss/postcss": "^4.1.11",
-    "@vercel/speed-insights": "^1.2.0",
+
     "canvas-confetti": "^1.9.4",
     "clsx": "2.1.1",
     "date-fns": "^4.1.0",

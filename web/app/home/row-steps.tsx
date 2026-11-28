@@ -70,9 +70,9 @@ function CheckIcon(props: ComponentProps<"svg">) {
       viewBox="0 0 24 24"
     >
       <m.path
-        animate={{ pathLength: 1 }}
+        animate={{ pathLength: 1 } as any}
         d="M5 13l4 4L19 7"
-        initial={{ pathLength: 0 }}
+        initial={{ pathLength: 0 } as any}
         strokeLinecap="round"
         strokeLinejoin="round"
         transition={{

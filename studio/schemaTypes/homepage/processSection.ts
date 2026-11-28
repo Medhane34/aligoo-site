@@ -1,6 +1,33 @@
 // sanity/schemas/processSection.ts
 import { defineType, defineField } from "sanity";
 
+const stepFields = (lang: "EN" | "AM") => [
+  {
+    name: "icon",
+    type: "string",
+    title: "Icon",
+    description: "Emoji or icon shown in the step marker, e.g. 🎯",
+    validation: (Rule: any) => Rule.required(),
+  },
+  {
+    name: "heading",
+    type: "string",
+    title: `Step Heading (${lang})`,
+    validation: (Rule: any) => Rule.required(),
+  },
+  {
+    name: "description",
+    type: "text",
+    title: `Step Description (${lang})`,
+    rows: 4,
+    validation: (Rule: any) => Rule.required(),
+  },
+];
+
+const stepPreview = {
+  select: { title: "heading", subtitle: "icon" },
+};
+
 export default defineType({
   name: "processSection",
   title: "Process Section",
@@ -10,9 +37,6 @@ export default defineType({
     { name: "am", title: "Amharic" },
   ],
   fields: [
-    
-
-    // === NEW: English ===
     defineField({
       name: "sectionHeading_en",
       title: "Section Heading (English)",
@@ -32,20 +56,9 @@ export default defineType({
       title: "Process Steps (English)",
       type: "array",
       group: "en",
-      of: [
-        {
-          type: "object",
-          fields: [
-            { name: "icon", type: "string", title: "Icon", validation: (Rule) => Rule.required() },
-            { name: "heading", type: "string", title: "Step Heading (EN)", validation: (Rule) => Rule.required() },
-            { name: "description", type: "text", title: "Step Description (EN)", validation: (Rule) => Rule.required() },
-          ],
-        },
-      ],
+      of: [{ type: "object", fields: stepFields("EN"), preview: stepPreview }],
       validation: (Rule) => Rule.required().min(1),
     }),
-
-    // === NEW: Amharic ===
     defineField({
       name: "sectionHeading_am",
       title: "Section Heading (Amharic)",
@@ -65,16 +78,7 @@ export default defineType({
       title: "Process Steps (Amharic)",
       type: "array",
       group: "am",
-      of: [
-        {
-          type: "object",
-          fields: [
-            { name: "icon", type: "string", title: "Icon", validation: (Rule) => Rule.required() },
-            { name: "heading", type: "string", title: "Step Heading (AM)", validation: (Rule) => Rule.required() },
-            { name: "description", type: "text", title: "Step Description (AM)", validation: (Rule) => Rule.required() },
-          ],
-        },
-      ],
+      of: [{ type: "object", fields: stepFields("AM"), preview: stepPreview }],
       validation: (Rule) => Rule.required().min(1),
     }),
   ],
