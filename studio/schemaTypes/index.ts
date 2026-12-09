@@ -46,6 +46,7 @@ import { feedbackVote } from "./feedbackVote";
 import author from "./author";
 import siteSettings from "./siteSettings";
 import { tgPromotionType } from "./tgPromotionType";
+import { webCarePage, webCareLocale } from "./webCare/webCarePage";
 
 export const schemaTypes = [blockContent, tip, serviceType, caseStudyType, markdownTable, promotionBlock, checklistBlock, youtubeVideo
    // home page 
@@ -63,6 +64,8 @@ export const schemaTypes = [blockContent, tip, serviceType, caseStudyType, markd
    campaign, subscriber, interaction,
    // Global
    siteSettings, tgPromotionType,
+   // Web Care page
+   webCarePage, webCareLocale,
    // Reader feedback
    feedbackVote
 ];

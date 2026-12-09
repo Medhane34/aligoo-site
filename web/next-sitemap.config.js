@@ -23,7 +23,8 @@ const config = {
       'content-marketing',
       'seo',
       'tiktok-ad',
-      'digital-marketing'
+      'digital-marketing',
+      'web-care'
     ];
 
     for (const lang of langs) {

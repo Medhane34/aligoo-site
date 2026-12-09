@@ -32,6 +32,17 @@ export default (S: StructureBuilder) =>
 
       pages(S),
 
+      // Web Care page — one document, English and Amharic blocks
+      S.listItem()
+        .title('Web Care Page')
+        .id('web-care-page')
+        .child(
+          S.document()
+            .schemaType('webCarePage')
+            .documentId('webCarePage')
+            .title('Web Care Page')
+        ),
+
       shared(S),
       S.divider(),
 
