@@ -2,17 +2,11 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import CaseStudyStrategy from "../CaseStudyStrategy";
-import CaseStudyStrategyContent from "../CaseStudyStrategyContent";
-import CaseStudyImageGallery from "../CaseStudyImageGallery";
-import CaseStudyResults from "../CaseStudyResults";
-import CaseStudyTestimonial from "../CaseStudyTestimonial";
 import CaseStudyPagination from "../CaseStudyPagination";
-import CaseStudyOverview from "../OverviewSection";
-// import HeroSection from "../HeroSection"; // Removed generic hero
-import CaseStudyHero from "../CaseStudyHero";
-// import ProjectMetaSidebar from "../ProjectMetaSidebar"; // Removed Sidebar
-import CaseStudyCredits from "../CaseStudyCredits";
+import GeneralCaseStudy from "../templates/GeneralCaseStudy";
+import WebCaseStudy from "../templates/WebCaseStudy";
+
+import { resolveCaseStudyTemplate } from "@/lib/caseStudyTemplate";
 
 import {
   fetchCaseStudyCoreDataBySlug,
@@ -126,66 +120,37 @@ export default async function CaseStudyDetails({ params }: Props) {
     notFound();
   }
 
+  // One route, three layouts. The Sanity field wins; else the service decides.
+  const template = resolveCaseStudyTemplate(
+    coreData.service?.slug,
+    coreData.template,
+  );
+
   return (
     <>
-      <CaseStudyHero
-        liveSiteUrl={coreData.liveSiteUrl}
-        mainImageUrl={coreData.mainImage}
-        projectDuration={coreData.projectDuration}
-        servicesList={coreData.servicesList}
-        subtitle={coreData.service?.name}
-        title={coreData.title}
-      />
       <ScrollProgress />
 
-      <main className="relative max-w-7xl mx-auto px-4 py-12 lg:py-24 space-y-24">
-        {/* Overview */}
-        <div id="case-study-details">
-          {overviewData && (
-            <CaseStudyOverview
-              heroImageAlt={overviewData.heroImageAlt}
-              heroImageUrl={overviewData.heroImageUrl}
-              overviewDescription={overviewData.overviewDescription}
-              overviewTitle={overviewData.overviewTitle}
-            />
-          )}
-        </div>
-
-        {/* Goals */}
-        {goalData && (
-          <CaseStudyStrategy
-            goalBody={goalData.goalBody}
-            goalTitle={goalData.goalTitle}
-          />
-        )}
-
-        {/* Strategy Content */}
-        {strategyData && (
-          <CaseStudyStrategyContent strategyData={strategyData} />
-        )}
-
-        {/* Image Gallery */}
-        {imageGalleryData && (
-          <CaseStudyImageGallery imageGalleryData={imageGalleryData} />
-        )}
-
-        {/* Results */}
-        {resultsData && <CaseStudyResults resultsData={resultsData} />}
-
-        {/* Testimonial */}
-        {testimonialData && (
-          <CaseStudyTestimonial
-            rating={testimonialData.rating}
-            testimonialData={testimonialData}
-          />
-        )}
-
-        {/* Credits & Tech Stack */}
-        <CaseStudyCredits
-          teamMembers={coreData.teamMembers}
-          techStack={coreData.techStack}
+      {template === "web-design" ? (
+        <WebCaseStudy
+          coreData={coreData}
+          goalData={goalData}
+          imageGalleryData={imageGalleryData}
+          overviewData={overviewData}
+          resultsData={resultsData}
+          strategyData={strategyData}
+          testimonialData={testimonialData}
         />
-      </main>
+      ) : (
+        <GeneralCaseStudy
+          coreData={coreData}
+          goalData={goalData}
+          imageGalleryData={imageGalleryData}
+          overviewData={overviewData}
+          resultsData={resultsData}
+          strategyData={strategyData}
+          testimonialData={testimonialData}
+        />
+      )}
 
       {fetchedPaginationData && (
         <CaseStudyPagination paginationData={fetchedPaginationData} />

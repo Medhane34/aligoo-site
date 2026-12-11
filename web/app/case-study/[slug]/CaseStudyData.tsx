@@ -26,9 +26,17 @@ export async function fetchCaseStudyCoreDataBySlug(
       publishedAt,
       industry, 
       excerpt,
-      service->{name},
+      clientName,
+      template,
+      service->{name, "slug": slug.current},
       "mainImage": mainImage.asset->url,
       "mainImageAlt": mainImage.alt,
+      liveSitePreview{
+        useLiveFrame,
+        browserLabel,
+        "screenshotUrl": screenshot.asset->url,
+        "screenshotAlt": screenshot.alt,
+      },
       
       // New Metadata Fields
       servicesList,
@@ -54,7 +62,10 @@ export async function fetchCaseStudyCoreDataBySlug(
       publishedAt: data.publishedAt,
       industry: data.industry,
       excerpt: data.excerpt,
+      clientName: data.clientName,
+      template: data.template,
       service: data.service,
+      liveSitePreview: data.liveSitePreview,
       mainImage: data.mainImage,
       mainImageAlt: data.mainImageAlt,
 

@@ -12,15 +12,26 @@ export interface CaseStudy {
   excerpt: string;
 }
 
+export interface LiveSitePreviewData {
+  useLiveFrame?: boolean; // false = always show the screenshot, never embed the site
+  screenshotUrl?: string; // Full-page screenshot shown behind the live frame
+  screenshotAlt?: string;
+  browserLabel?: string; // Text in the browser address bar, e.g. "clientname.com"
+}
+
 export interface CaseStudyCoreData {
   title: string;
   industry: string;
   slug: string; // The full slug path, e.g., "/case-studies/my-slug"
   publishedAt: string; // ISO date string
-  excerpt: string; // Short description or excerpt
-  service: {
+  excerpt?: string; // Short description or excerpt
+  clientName?: string;
+  template?: string; // "auto" | "web-design" | "facebook-ads" | "general"
+  service?: {
     name: string; // Service name, e.g., "Facebook Ads"
+    slug?: string; // Service slug, helps pick the page template
   };
+  liveSitePreview?: LiveSitePreviewData;
   mainImage?: string; // URL of the main image asset
   mainImageAlt?: string; // Alt text for the main image
 

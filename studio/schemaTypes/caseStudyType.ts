@@ -14,6 +14,11 @@ export const caseStudyType = defineType({
   type: 'document',
   fieldsets: [
     {
+      name: 'pageTemplate',
+      title: '0. Page Template & Live Preview',
+      options: { collapsible: true, collapsed: false },
+    },
+    {
       name: 'overviewSection',
       title: '1. Overview Section',
       options: { collapsible: true, collapsed: false },
@@ -131,6 +136,68 @@ export const caseStudyType = defineType({
       description: 'Lower numbers appear earlier.',
       validation: (rule) => rule.required().integer().positive(),
 
+    }),
+    // Which layout this case study uses. "auto" reads the linked service.
+    defineField({
+      name: 'template',
+      title: 'Page Template',
+      type: 'string',
+      description:
+        'Auto picks the layout from the linked service: Web Design, Facebook Ads, or the general layout.',
+      initialValue: 'auto',
+      options: {
+        layout: 'radio',
+        list: [
+          { title: 'Auto (from service)', value: 'auto' },
+          { title: 'Web Design', value: 'web-design' },
+          { title: 'Facebook Ads', value: 'facebook-ads' },
+          { title: 'General', value: 'general' },
+        ],
+      },
+      fieldset: 'pageTemplate',
+    }),
+    // Extra data for the scrollable browser frame on the Web Design template.
+    defineField({
+      name: 'liveSitePreview',
+      title: 'Live Site Preview',
+      type: 'object',
+      description:
+        'The browser frame on the Web Design template. Leave the screenshot empty to show the main image instead.',
+      fieldset: 'pageTemplate',
+      options: { collapsible: true, collapsed: false },
+      fields: [
+        defineField({
+          name: 'useLiveFrame',
+          title: 'Load the live site inside the frame',
+          type: 'boolean',
+          description:
+            'Off = show the screenshot only. Turn this off for sites that block embedding.',
+          initialValue: true,
+        }),
+        defineField({
+          name: 'screenshot',
+          title: 'Preview Screenshot',
+          type: 'image',
+          description:
+            'A tall, full-page screenshot. It shows before the site loads, and when the site cannot load.',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt text',
+              type: 'string',
+              validation: (rule) => rule.custom(validateNoSpecialChars),
+            }),
+          ],
+        }),
+        defineField({
+          name: 'browserLabel',
+          title: 'Address Bar Text',
+          type: 'string',
+          description: 'Optional. Example: clientname.com. Defaults to the live site URL.',
+          validation: (rule) => rule.max(80).custom(validateNoSpecialChars),
+        }),
+      ],
     }),
     defineField({
       name: 'overviewTitle',
