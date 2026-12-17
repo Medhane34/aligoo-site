@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 const ContactSectionWrapper = dynamic(() =>
   import("@/wrappers/contact/ContactSectionWrapper"),
 );
+
 export async function generateMetadata({
   params,
 }: {
@@ -46,29 +47,54 @@ export async function generateMetadata({
 
 export const revalidate = 3600; // Rebuild every hour
 
+const heroCopy = {
+  en: {
+    badgeText: "Let’s Make Something Amazing Together 💬!",
+    headlineText1: "Have a project in mind?",
+    headlineText2: "We’d love",
+    headlineText3: "to hear from you.",
+    primaryButtonText: "👉 Custom Strategy Session",
+    secondaryButtonText: "💬 Quick Chat",
+    subheading:
+      "Whether you're looking to grow your business, launch a new campaign, or just want to bounce around some ideas — we’re all ears. Drop us a line and let's explore how we can help you turn ambition into action.",
+  },
+  am: {
+    badgeText: "አብረን አስደናቂ ነገር እንስራ 💬!",
+    headlineText1: "በአእምሮዎ ውስጥ ፕሮጀክት አለዎት?",
+    headlineText2: "ከእርስዎ",
+    headlineText3: "መስማት እንወዳለን።",
+    primaryButtonText: "👉 ብጁ የስትራቴጂ ክፍለ ጊዜ",
+    secondaryButtonText: "💬 ፈጣን ውይይት",
+    subheading:
+      "ንግድዎን ለማሳደግ፣ አዲስ ዘመቻ ለመጀመር ወይም ሀሳብ ለመወያየት ቢፈልጉ — እኛ እንሰማዎታለን። መልእክት ይላኩልን፤ ምኞትዎን ወደ ተግባር እንዴት እንደምንቀይር አብረን እንመልከት።",
+  },
+};
+
 export default async function ContactPage({
   params,
 }: {
   params: Promise<{ lang: "en" | "am" }>;
 }) {
-  const { lang } = await params; // ✅
+  const { lang } = await params;
+  const copy = heroCopy[lang] ?? heroCopy.en;
 
   return (
     <>
       <HeroSection
-        badgeText="Let’s Make Something Amazing Together 💬!" // Optional badge text
-        headlineText1="Have a project in mind?  "
-        headlineText2="We’d love"
-        headlineText3="to hear from you."
-        primaryButtonText="👉 Custom Strategy Session"
-        primaryButtonUrl="/strategy-session"
-        secondaryButtonText="💬 Quick Chat"
+        badgeText={copy.badgeText}
+        headlineText1={copy.headlineText1}
+        headlineText2={copy.headlineText2}
+        headlineText3={copy.headlineText3}
+        lang={lang}
+        primaryButtonText={copy.primaryButtonText}
+        primaryButtonUrl={`/${lang}/strategy-session`}
+        secondaryButtonText={copy.secondaryButtonText}
         secondaryButtonUrl="#quick-chat"
-        subheading="Whether you're looking to grow your business, launch a new campaign, or just want to bounce around some ideas — we’re all ears. Drop us a line and let's explore how we can help you turn ambition into action."
+        subheading={copy.subheading}
       />
       <div className="section-deferred" id="quick-chat">
         <ContactSectionWrapper lang={lang} />
-        <WhatHappensNextSection />
+        <WhatHappensNextSection lang={lang} />
       </div>
     </>
   );

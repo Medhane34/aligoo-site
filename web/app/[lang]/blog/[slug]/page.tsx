@@ -4,9 +4,9 @@ import dynamic from "next/dynamic";
 import { Metadata } from "next";
 
 import { fetchBlogPostBySlug, fetchRelatedPosts } from "@/lib/BlogPost";
-import { generateToc } from "@/lib/utilties/generateToc";
+import { buildToc } from "@/lib/utilties/generateToc";
 import PortableTextRenderer from "@/components/PortableTextRenderer";
-import TableOfContents from "@/components/TableOfContents";
+import { ScrollShadow } from "@heroui/scroll-shadow";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import ShareButtons from "@/components/blog/ShareButtons";
 import RelatedPosts from "@/components/blog/RelatedPosts";
@@ -19,6 +19,7 @@ import { createPageMetadata } from "@/lib/seo";
 
 // Client-only TOC with scroll spy
 const ClientToc = dynamic(() => import("./ClientToc"), { ssr: true });
+const MobileToc = dynamic(() => import("./MobileToc"), { ssr: true });
 
 export const revalidate = 60;
 
@@ -57,7 +58,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   // Cached with the page (revalidate = 60), so it can be a minute old.
   const helpfulCount = await getHelpfulCount(post._id);
 
-  const toc = generateToc(post.body);
+  const { toc, idByKey } = buildToc(post.body);
 
   // Default Promo Card Data
   const promoCard = post.promotionalCard?.heading
@@ -135,7 +136,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   // The TOC and scroll spy must be rendered on the client
   return (
-    <main className="min-h-screen bg-background-light dark:bg-background-dark flex flex-col items-center py-12 px-4 relative">
+    <main className="min-h-screen bg-background-light dark:bg-background-dark flex flex-col items-center pt-12 pb-28 px-4 relative lg:pb-12">
       <ReadingProgress />
 
       {/* Structured Data (JSON-LD) */}
@@ -235,61 +236,71 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         {/* 3-Column Content Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 relative items-start">
           {/* Left: TOC (Sticky) */}
-          <div className="hidden lg:block lg:col-span-3 sticky top-32">
+          <div className="hidden lg:col-span-3 lg:sticky lg:top-28 lg:block">
             <ClientToc toc={toc} />
           </div>
 
-          {/* Center: Content */}
-          <div className="lg:col-span-6 flex flex-col gap-12">
-            {/* TOC for mobile */}
-            <div className="lg:hidden">
-              <TableOfContents toc={toc} />
-            </div>
-
-            <article className="prose prose-lg dark:prose-invert max-w-none text-body text-text-light dark:text-gray-200">
-              {Array.isArray(post.body) && (
-                <PortableTextRenderer value={post.body} />
-              )}
-            </article>
-
-            <FeedbackCard
-              articleId={post._id}
-              helpfulCount={helpfulCount}
-              lang={lang}
-              slug={slug}
-            />
-
-            {/* Author Bio Section */}
-            {post.author && (
-              <div className="w-full flex flex-col sm:flex-row gap-6 items-start mt-8 pt-8 border-t border-gray-200 dark:border-gray-800">
-                {post.author.image && (
-                  <div className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
-                    <Image
-                      fill
-                      alt={post.author.name}
-                      className="object-cover"
-                      src={post.author.image}
+          {/* Center: Content. On large screens the column scrolls in its own
+              box, so ScrollShadow can fade the top and bottom edges. */}
+          <div className="lg:col-span-6 lg:sticky lg:top-28">
+            <ScrollShadow
+              aria-label="Article"
+              className="article-scroll-shadow lg:max-h-[calc(100vh-9rem)] lg:pr-2"
+              hideScrollBar
+              id="blog-article-scroll"
+              size={48}
+              tabIndex={0}
+            >
+              <div className="flex flex-col gap-12">
+                <article className="prose prose-lg dark:prose-invert max-w-none text-body text-text-light dark:text-gray-200">
+                  {Array.isArray(post.body) && (
+                    <PortableTextRenderer
+                      headingIds={idByKey}
+                      value={post.body}
                     />
+                  )}
+                </article>
+
+                <FeedbackCard
+                  articleId={post._id}
+                  helpfulCount={helpfulCount}
+                  lang={lang}
+                  slug={slug}
+                />
+
+                {/* Author Bio Section */}
+                {post.author && (
+                  <div className="w-full flex flex-col sm:flex-row gap-6 items-start mt-8 pt-8 border-t border-gray-200 dark:border-gray-800">
+                    {post.author.image && (
+                      <div className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
+                        <Image
+                          fill
+                          alt={post.author.name}
+                          className="object-cover"
+                          src={post.author.image}
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-2">
+                      <h3 className="text-xl font-bold text-text-light dark:text-white">
+                        Written by: {post.author.name}
+                      </h3>
+                      {post.author.bio && (
+                        <div className="prose prose-sm dark:prose-invert text-gray-600 dark:text-gray-300 max-w-none">
+                          <PortableTextRenderer value={post.author.bio} />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-xl font-bold text-text-light dark:text-white">
-                    Written by: {post.author.name}
-                  </h3>
-                  {post.author.bio && (
-                    <div className="prose prose-sm dark:prose-invert text-gray-600 dark:text-gray-300 max-w-none">
-                      <PortableTextRenderer value={post.author.bio} />
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
 
-            <RelatedPosts lang={lang} posts={relatedPosts} />
+                <RelatedPosts lang={lang} posts={relatedPosts} />
+              </div>
+            </ScrollShadow>
           </div>
 
           {/* Right: Promotional Card (Sticky) */}
-          <div className="hidden lg:block lg:col-span-3 sticky top-32">
+          <div className="hidden lg:col-span-3 lg:sticky lg:top-28 lg:block">
             <PromotionalCard
               buttonLink={promoCard.buttonLink}
               buttonText={promoCard.buttonText}
@@ -299,6 +310,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
         </div>
       </div>
+
+      <MobileToc toc={toc} />
     </main>
   );
 }

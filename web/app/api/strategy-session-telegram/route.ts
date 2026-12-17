@@ -1,77 +1,121 @@
 // app/api/strategy-session-telegram/route.ts
 import { NextResponse } from "next/server";
 
+type Answer = {
+  fieldKey?: string;
+  label?: string;
+  value?: string;
+};
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 export async function POST(request: Request) {
   try {
-    // Parse the request body
-    let data;
+    let data: any;
 
     try {
       data = await request.json();
-    } catch (error) {
+    } catch {
       return NextResponse.json(
         { message: "Invalid request body: Expected JSON" },
         { status: 400 },
       );
     }
 
-    // Destructure all expected fields from your multi-step form
-    const {
-      name,
-      position,
-      company,
-      product,
-      industry,
-      years,
-      employees,
-      strengths,
-      marketing,
-      online,
-      challenge,
-      pastSolutions,
-      timeline,
-      phone,
-    } = data;
+    let answers: Answer[] = [];
 
-    // Validate required fields (adjust as needed)
-    if (
-      !name ||
-      !position ||
-      !company ||
-      !product ||
-      !industry ||
-      !years ||
-      !employees ||
-      !challenge ||
-      !timeline ||
-      !phone
-    ) {
+    if (Array.isArray(data?.answers)) {
+      answers = data.answers.filter(
+        (item: Answer) => item && typeof item === "object",
+      );
+    } else {
+      // Backward compatibility: old flat payload.
+      const legacyKeys = [
+        "name",
+        "email",
+        "position",
+        "company",
+        "product",
+        "industry",
+        "years",
+        "employees",
+        "strengths",
+        "marketing",
+        "online",
+        "challenge",
+        "pastSolutions",
+        "timeline",
+        "phone",
+      ];
+
+      answers = legacyKeys
+        .filter((key) => data?.[key] !== undefined && data?.[key] !== "")
+        .map((key) => ({
+          fieldKey: key,
+          label: key,
+          value: String(data[key]),
+        }));
+    }
+
+    if (answers.length === 0) {
       return NextResponse.json(
         { message: "Missing required fields" },
         { status: 400 },
       );
     }
 
-    // Construct the Telegram message
+    const legacyRequired = [
+      "name",
+      "position",
+      "company",
+      "product",
+      "industry",
+      "years",
+      "employees",
+      "challenge",
+      "timeline",
+      "phone",
+    ];
+    const legacyMode = !Array.isArray(data?.answers);
+
+    if (legacyMode) {
+      const missing = legacyRequired.some((key) => !data?.[key]);
+
+      if (missing) {
+        return NextResponse.json(
+          { message: "Missing required fields" },
+          { status: 400 },
+        );
+      }
+    }
+
+    const lang = data?.lang === "am" ? "Amharic" : "English";
+    const source = escapeHtml(String(data?.source || "strategy-session"));
+
+    const lines = answers
+      .map((answer) => {
+        const label = escapeHtml(
+          String(answer.label || answer.fieldKey || "Answer"),
+        );
+        const value = escapeHtml(String(answer.value ?? "").trim() || "N/A");
+
+        return `• <b>${label}:</b> ${value}`;
+      })
+      .join("\n");
+
     const telegramMessage = `
 <b>New Strategy Session Submission</b>
-👤 Name: ${name}
-🏢 Position: ${position}
-🏢 Company: ${company}
-🛒 Product/Service: ${product}
-🏭 Industry: ${industry}
-📆 Years in Business: ${years}
-👥 Employees: ${employees}
-💪 Strengths/Weaknesses: ${strengths || "N/A"}
-📣 Marketing: ${marketing || "N/A"}
-🌐 Online Presence: ${online || "N/A"}
-🚩 Challenge: ${challenge}
-🛠️ Past Solutions: ${pastSolutions || "N/A"}
-⏰ Timeline: ${timeline}
-📞 Phone: ${phone}
-    `;
+🌐 Language: ${lang}
+📍 Source: ${source}
 
-    // Validate environment variables for Telegram
+${lines}
+    `.trim();
+
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
 
@@ -82,14 +126,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // Send the message to the Telegram group
     const telegramResponse = await fetch(
       `https://api.telegram.org/bot${botToken}/sendMessage`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
           text: telegramMessage,

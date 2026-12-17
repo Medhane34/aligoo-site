@@ -1,5 +1,9 @@
 import { client } from "@/src/sanity/client";
 import {
+  getFallbackTestimonials,
+  getFallbackWhyUs,
+} from "@/lib/data-fallbacks/homepage";
+import {
   ABOUT_US_SECTION_QUERY,
   CTA_SECTION_QUERY,
   HERO_SECTION_QUERY_HOMEPAGE,
@@ -162,6 +166,35 @@ export type ServiceSectionData = {
   columns: ServiceColumn[];
 };
 
+export function normalizeServiceHref(
+  rawLink: string | undefined,
+  lang: "en" | "am" = "en",
+): string {
+  let path = (rawLink || "").trim();
+
+  if (!path) return `/${lang}/services`;
+
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      path = new URL(path).pathname;
+    } catch {
+      path = "";
+    }
+  }
+
+  if (!path.startsWith("/")) path = `/${path}`;
+  path = path.replace(/^\/(en|am)(?=\/|$)/, "");
+  path = path.replace(
+    /^\/services\/content-strategy(?=\/|$)/,
+    "/services/content-marketing",
+  );
+
+  if (path === "/services") return `/${lang}/services`;
+  if (!path.startsWith("/services/")) path = `/services${path}`;
+
+  return `/${lang}${path}`;
+}
+
 export async function fetchServiceSection(
   lang: "en" | "am" = "en",
 ): Promise<ServiceSectionData | null> {
@@ -184,7 +217,16 @@ export async function fetchServiceSection(
   const data: ServiceSectionData = {
     sectionHeading: raw[`sectionHeading_${lang}`] || "Our Services",
     accentText: raw[`accentText_${lang}`] || "What we offer",
-    columns: raw.columns || [],
+    columns: (raw.columns || []).map((col: any) => ({
+      ...col,
+      title: String(col?.title ?? "").trim(),
+      description: String(col?.description ?? "").trim(),
+      services: (col?.services || []).map((service: any) => ({
+        ...service,
+        link: normalizeServiceHref(service?.link, lang),
+        description: String(service?.description ?? "").trim(),
+      })),
+    })),
   };
 
   /*   console.log("Final Mapped Data:", JSON.stringify(data, null, 2));
@@ -258,20 +300,71 @@ export type WhyUsSectionData = {
   reasons: WhyUsReason[];
 };
 
+function isUsableReason(reason: any): boolean {
+  const title = String(reason?.title ?? "").trim();
+  const description = String(reason?.description ?? "").trim();
+
+  if (!title || !description) return false;
+  if (/amharic rea/i.test(title) || /description amharic/i.test(description)) {
+    return false;
+  }
+
+  return true;
+}
+
 export async function fetchWhyUsSection(
   lang: "en" | "am" = "en",
 ): Promise<WhyUsSectionData | null> {
   const query = WHY_US_SECTION_QUERY(lang); // Call function
   const raw = await client.fetch<any>(query);
 
-  /*   console.log(`[fetchWhyUsSection] Raw data for lang '${lang}':`, raw);
-   */
-  if (!raw) return null;
+  const fallback = getFallbackWhyUs(lang) as any;
+  const fallbackReasons: WhyUsReason[] = (fallback.reasons || []).map(
+    (reason: any) => ({
+      emoji: String(reason?.emoji ?? ""),
+      title: String(reason?.title ?? "").trim(),
+      description: String(reason?.description ?? "").trim(),
+      gradient: String(reason?.gradient ?? ""),
+      span: String(reason?.span ?? ""),
+    }),
+  );
+
+  if (!raw) {
+    return {
+      sectionHeading: String(fallback[`sectionHeading_${lang}`] ?? ""),
+      accentText: String(fallback[`accentText_${lang}`] ?? ""),
+      reasons: fallbackReasons,
+    };
+  }
+
+  const rawReasons: WhyUsReason[] = (Array.isArray(raw.reasons)
+    ? raw.reasons
+    : []
+  )
+    .filter(isUsableReason)
+    .map((reason: any) => ({
+      emoji: String(reason?.emoji ?? ""),
+      title: String(reason?.title ?? "").trim(),
+      description: String(reason?.description ?? "").trim(),
+      gradient: String(reason?.gradient ?? ""),
+      span: String(reason?.span ?? ""),
+    }));
+
+  // Use the localized fallback when Sanity has placeholder or too few reasons.
+  const useFallback = rawReasons.length < 3;
+  const reasons = useFallback ? fallbackReasons : rawReasons;
+
+  const rawHeading = String(raw[`sectionHeading_${lang}`] ?? "").trim();
+  const rawAccent = String(raw[`accentText_${lang}`] ?? "").trim();
 
   return {
-    sectionHeading: raw[`sectionHeading_${lang}`] || "Default Heading",
-    accentText: raw[`accentText_${lang}`] || "Default Accent",
-    reasons: raw.reasons || [],
+    sectionHeading: useFallback
+      ? String(fallback[`sectionHeading_${lang}`] ?? "")
+      : rawHeading || String(fallback[`sectionHeading_${lang}`] ?? ""),
+    accentText: useFallback
+      ? String(fallback[`accentText_${lang}`] ?? "")
+      : rawAccent || String(fallback[`accentText_${lang}`] ?? ""),
+    reasons,
   };
 }
 
@@ -296,11 +389,17 @@ export async function fetchTestimonialsSection(
   const query = TESTIMONIALS_SECTION_QUERY(lang);
   const raw = await client.fetch<any>(query);
 
+  const fallback = getFallbackTestimonials(lang) as any;
+  const heading = String(raw?.[`heading_${lang}`] ?? "").trim();
+  const subheading = String(raw?.[`subheading_${lang}`] ?? "").trim();
+
   if (!raw) return null;
 
   return {
-    heading: raw[`heading_${lang}`] || "Client Love",
-    subheading: raw[`subheading_${lang}`] || "Feedback That Fuels Us",
+    heading: heading || String(fallback[`heading_${lang}`] ?? "Client Love"),
+    subheading:
+      subheading ||
+      String(fallback[`subheading_${lang}`] ?? "Feedback That Fuels Us"),
     testimonials: raw.testimonials || [],
   };
 }

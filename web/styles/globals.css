@@ -3,6 +3,14 @@
 --------------------------------------------------- */
 @import "tailwindcss";
 
+/* ---------------------------------------------------
+   Class-based dark mode
+   Tailwind v4 ignores `darkMode: "class"` from tailwind.config.js,
+   so `dark:` utilities followed the OS setting. This makes them
+   follow the theme switch (html.light / html.dark) instead.
+--------------------------------------------------- */
+@custom-variant dark (&:where(.dark, .dark *));
+
 
 /* ---------------------------------------------------
    Global Light / Dark Variables
@@ -10,11 +18,43 @@
 html.light {
   --background: #F9FAFB;
   --text: #1F2937;
+  /* Typography tokens: darker values keep text readable on a light canvas */
+  --muted-foreground: #4B5563;
+  --brand-primary: #D92D20;
+  --brand-gradient-from: #D92D20;
+  --brand-gradient-to: #B45309;
 }
 
 html.dark {
   --background: #080404;
   --text: #F9FAFB;
+  --muted-foreground: #A1A1AA;
+  --brand-primary: #FF595E;
+  --brand-gradient-from: #FF595E;
+  --brand-gradient-to: #F97316;
+}
+
+/* ---------------------------------------------------
+   Theme tokens for Tailwind CSS v4
+   Maps the CSS variables above to real utility classes
+   (text-heading, text-text-light, bg-background-light, ...).
+   The same token switches value with html.light / html.dark.
+--------------------------------------------------- */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--text);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-text-light: var(--text);
+  --color-text-dark: var(--text);
+  --color-background-light: var(--background);
+  --color-background-dark: var(--background);
+
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-light: #FF7A7D;
+  --color-brand-primary-dark: #E64F54;
+  --color-brand-gradient-from: var(--brand-gradient-from);
+  --color-brand-gradient-to: var(--brand-gradient-to);
 }
 
 /* ---------------------------------------------------
@@ -23,10 +63,19 @@ html.dark {
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  /* Use clip, not hidden: overflow-x hidden on both makes <body> the
+     scroll container, so window.scrollTo and window.scrollY stop working. */
+  overflow-x: clip;
   background: var(--background);
   color: var(--text);
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
 }
 
 * {
@@ -151,10 +200,103 @@ body {
 .animate-marquee-vertical {
   animation: marquee-vertical var(--duration) linear infinite;
 }
+
+/* Industries marquee (mobile strip of industry tiles) */
+@keyframes industries-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.industries-marquee-track {
+  animation: industries-marquee var(--duration, 36s) linear infinite;
+}
+
+.industries-marquee-reverse {
+  animation-direction: reverse;
+}
+
+.industries-marquee:hover .industries-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .industries-marquee-track {
+    animation: none;
+  }
+}
 /* ---------------------------------------------------
    Performance & Layout Optimization
 --------------------------------------------------- */
 .section-deferred {
   content-visibility: auto;
   contain-intrinsic-size: 0 500px; /* Placeholder size to prevent layout shift */
+}
+
+/* ---------------------------------------------------
+   Article scroll shadow (HeroUI ScrollShadow)
+   Tailwind does not scan node_modules, so the mask
+   utilities the component ships are not generated.
+   These rules use the data attributes it sets.
+--------------------------------------------------- */
+.article-scroll-shadow[data-top-scroll="true"] {
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 var(--scroll-shadow-size, 48px)
+  );
+}
+
+.article-scroll-shadow[data-bottom-scroll="true"] {
+  mask-image: linear-gradient(
+    180deg,
+    #000 calc(100% - var(--scroll-shadow-size, 48px)),
+    transparent 100%
+  );
+}
+
+.article-scroll-shadow[data-top-bottom-scroll="true"],
+.article-scroll-shadow[data-top-scroll="true"][data-bottom-scroll="true"] {
+  mask-image:
+    linear-gradient(
+      180deg,
+      transparent 0,
+      #000 var(--scroll-shadow-size, 48px)
+    ),
+    linear-gradient(
+      180deg,
+      #000 calc(100% - var(--scroll-shadow-size, 48px)),
+      transparent 100%
+    );
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+/* ---------------------------------------------------
+   Simple fade-up used on the 404 page
+   No fill-mode: content stays visible when animation
+   is paused or disabled.
+--------------------------------------------------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
 }

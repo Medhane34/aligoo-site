@@ -47,3 +47,5 @@ next-env.d.ts
 
 # Coverage directory used by testing tools
 /coverage
+# heroui-agents-md
+.heroui-docs/

@@ -18,7 +18,6 @@ const CTABottomSectionWrapper = dynamic(() =>
   import("@/wrappers/homepage/CTABottomSectionWrapper"),
 );
 
-import Container from "@/components/ui/Container";
 const HeroSectionWrapper = dynamic<{ lang: "en" | "am" }>(() =>
   import("@/wrappers/homepage/HeroSectionWrapper"),
 );
@@ -150,52 +149,31 @@ export default async function Home({
 
       <section className="bg-background-light dark:bg-background-dark">
         <HeroSectionWrapper lang={lang} />
-        <Container>
-          <AboutUsSectionWrapper lang={lang} />
-        </Container>
+        <AboutUsSectionWrapper lang={lang} />
         <div className="section-deferred">
           <StatsSectionWrapper lang={lang} />
         </div>
-        <Container>
-          <div className="div section-deferred" id="service-section">
-            <ServiceSectionWrapper lang={lang} />
-          </div>
-        </Container>
-        <Container>
-          <div className="section-deferred">
-            <HomeCaseStudyWrapper />
-          </div>
-        </Container>
-        <Container>
-          <div className="section-deferred">
-            <ProcessSectionWrapper lang={lang} />
-          </div>
-        </Container>
-
-        <Container>
-          <div className="section-deferred">
-            <WhyUsSectionWrapper lang={lang} />
-          </div>
-        </Container>
-        <Container>
-          {/* Testimonials Section */}
-          <div className="section-deferred" id="testimonials">
-            <TestimonialsWrapper lang={lang} />{" "}
-          </div>
-
-          <a className="relative px-4 py-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer" />
-        </Container>
-        <Container>
-          <div className="section-deferred">
-            <BlogSection lang={lang as Lang} />
-          </div>
-        </Container>
-
-        <Container>
-          <div className="section-deferred">
-            <CTABottomSectionWrapper />
-          </div>
-        </Container>
+        <div className="section-deferred">
+          <ServiceSectionWrapper lang={lang} />
+        </div>
+        <div className="section-deferred">
+          <HomeCaseStudyWrapper />
+        </div>
+        <div className="section-deferred">
+          <ProcessSectionWrapper lang={lang} />
+        </div>
+        <div className="section-deferred">
+          <WhyUsSectionWrapper lang={lang} />
+        </div>
+        <div className="section-deferred">
+          <TestimonialsWrapper lang={lang} />
+        </div>
+        <div className="section-deferred">
+          <BlogSection lang={lang as Lang} />
+        </div>
+        <div className="section-deferred">
+          <CTABottomSectionWrapper lang={lang} />
+        </div>
       </section>
     </>
   );

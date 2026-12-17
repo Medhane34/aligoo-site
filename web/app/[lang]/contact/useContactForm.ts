@@ -5,12 +5,38 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useMemo } from "react";
 
-import { contactFormSchema, ContactFormInputs } from "./contactFormSchema";
+import {
+  createContactFormSchema,
+  ContactFormInputs,
+} from "./contactFormSchema";
 import { useToast } from "@/components/providers/ToastProvider";
 import { trackEvent } from "@/lib/analytics";
 
-export function useContactForm() {
+const copy = {
+  en: {
+    successTitle: "Message Sent!",
+    successMessage:
+      "Sit tight — one of our team members will reach out within 5–10 minutes.",
+    errorTitle: "Submission Failed",
+    errorMessage:
+      "Looks like the form didn’t go through. Please try again or email us directly.",
+    invalidResponse: "Server returned an invalid response.",
+    genericError: "Something went wrong. Please try again.",
+  },
+  am: {
+    successTitle: "መልእክት ተልኳል!",
+    successMessage: "ቆይ — ከቡድናችን አንድ አባል በ5–10 ደቂቃ ውስጥ ያገኝዎታል።",
+    errorTitle: "መላክ አልተሳካም",
+    errorMessage:
+      "መልእክቱ አልተላከም። እንደገና ይሞክሩ ወይም በኢሜይል ያገኙን።",
+    invalidResponse: "አገልጋዩ ትክክል ያልሆነ ምላሽ ሰጥቷል።",
+    genericError: "የተሳሳተ ነገር ተከስቷል። እንደገና ይሞክሩ።",
+  },
+};
+
+export function useContactForm(lang: "en" | "am" = "en") {
   const { addToast } = useToast();
+  const text = copy[lang] ?? copy.en;
 
   const {
     control,
@@ -20,9 +46,9 @@ export function useContactForm() {
     setValue,
     register,
   } = useForm<ContactFormInputs>({
-    resolver: zodResolver(contactFormSchema),
+    resolver: zodResolver(createContactFormSchema(lang)),
     defaultValues: {
-      countryCode: "+251",
+      countryCode: "+251-0",
       companyName: "",
       serviceEnquiry: "",
       preferredCommunication: "telegram",
@@ -38,7 +64,7 @@ export function useContactForm() {
   const currentCountryCodeValue = useWatch({
     control,
     name: "countryCode",
-    defaultValue: "+251",
+    defaultValue: "+251-0",
   });
   const currentServiceEnquiryValue = useWatch({
     control,
@@ -64,6 +90,11 @@ export function useContactForm() {
     return currentServiceEnquiryValue;
   }, [currentServiceEnquiryValue]);
 
+  const resetStatus = () => {
+    setSubmissionStatus("idle");
+    setErrorMessage("");
+  };
+
   // ==================== FORM SUBMISSION WITH ANALYTICS ====================
   const onSubmit = async (data: ContactFormInputs) => {
     setSubmissionStatus("idle");
@@ -82,7 +113,7 @@ export function useContactForm() {
         const responseBody = await response.text();
         errorData = responseBody ? JSON.parse(responseBody) : null;
       } catch (jsonError) {
-        setErrorMessage("Server returned an invalid response.");
+        setErrorMessage(text.invalidResponse);
         setSubmissionStatus("error");
         return;
       }
@@ -102,18 +133,9 @@ export function useContactForm() {
         reset();
         addToast({
           type: "success",
-          title: "Message Sent!",
-          message:
-            "Sit tight — one of our team members will reach out within 5–10 minutes.",
+          title: text.successTitle,
+          message: text.successMessage,
         });
-
-        // Scroll to "What Happens Next" section
-        setTimeout(() => {
-          const nextSection = document.getElementById("what-happens-next");
-          if (nextSection) {
-            nextSection.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        }, 3000);
       } else {
         // ERROR - Track the failed submission
         trackEvent("contact_form_submit", {
@@ -124,7 +146,7 @@ export function useContactForm() {
           error_message: errorData?.message || "Server error",
         });
 
-        setErrorMessage(errorData?.message || "Something went wrong. Please try again.");
+        setErrorMessage(errorData?.message || text.genericError);
         setSubmissionStatus("error");
       }
     } catch (error) {
@@ -139,11 +161,10 @@ export function useContactForm() {
 
       addToast({
         type: "error",
-        title: "Submission Failed",
-        message:
-          "Looks like the form didn’t go through. Please try again or email us directly.",
+        title: text.errorTitle,
+        message: text.errorMessage,
       });
-      setErrorMessage("");
+      setErrorMessage(text.errorMessage);
       setSubmissionStatus("error");
     }
   };
@@ -159,6 +180,7 @@ export function useContactForm() {
     submissionStatus,
     errorMessage,
     onSubmit,
+    resetStatus,
     selectedCountryDisplayKey,
     selectedServiceEnquiryKey,
     selectedPreferredCommunicationKey,

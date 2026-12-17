@@ -26,6 +26,7 @@ export default async function FeaturedFbPostsWrapper({
 
   return (
     <FeaturedPostsSection
+      lang={lang}
       heading={
         lang === "am" ? headingBlock.heading_am : headingBlock.heading_en
       }

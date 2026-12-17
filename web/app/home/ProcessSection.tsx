@@ -2,7 +2,15 @@
 "use client";
 import React, { useRef } from "react";
 import { LazyMotion, domAnimation, m, useScroll, useTransform } from "framer-motion";
+import {
+  CalendarDays,
+  Clock,
+  FileText,
+  Handshake,
+  Rocket,
+} from "lucide-react";
 
+import BadgeAtom from "@/components/atoms/BadgeAtom";
 import HeadingAtom from "@/components/atoms/HeadingAtom";
 
 export interface ProcessStep {
@@ -37,6 +45,13 @@ const stepVariants = {
   },
 };
 
+const stepIcons = [Rocket, CalendarDays, FileText, Handshake];
+
+const labels = {
+  en: { badge: "How We Work" },
+  am: { badge: "እንዴት እንሰራለን" },
+};
+
 export default function ProcessSection({
   sectionHeading,
   accentText,
@@ -44,6 +59,7 @@ export default function ProcessSection({
   lang,
 }: ProcessSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const text = labels[lang] ?? labels.en;
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start center", "end center"],
@@ -63,14 +79,14 @@ export default function ProcessSection({
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Header */}
-        <div className="text-center mb-20 flex flex-col items-center gap-6">
-          {/*  <BadgeAtom
+        <div className="text-center mb-16 md:mb-20 flex flex-col items-center gap-4">
+          <BadgeAtom
+            color="gradient"
+            icon={<Clock className="h-4 w-4" />}
             variant="filled"
-            color="blue"
-            icon={<Layers className="w-3.5 h-3.5" />}
           >
-            How We Work
-          </BadgeAtom> */}
+            {text.badge}
+          </BadgeAtom>
 
           <HeadingAtom
             align="center"
@@ -93,24 +109,23 @@ export default function ProcessSection({
             whileInView="visible"
           >
             {/* Connector Line (Desktop - Horizontal) */}
-            <div className="hidden md:block absolute top-12 left-0 w-full h-0.5 bg-neutral-200 dark:bg-neutral-800 -z-10">
+            <div className="hidden md:block absolute top-8 left-0 w-full h-0.5 bg-foreground/10 -z-10">
               <m.div
-                className="h-full bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 origin-left"
+                className="h-full bg-gradient-to-r from-brand-gradient-from via-brand-primary to-brand-gradient-to origin-left"
                 style={{ width: lineWidth }}
               />
             </div>
 
             {/* Connector Line (Mobile - Vertical) */}
-            <div className="md:hidden absolute top-0 left-8 w-0.5 h-full bg-neutral-200 dark:bg-neutral-800 -z-10">
+            <div className="md:hidden absolute top-0 left-8 w-0.5 h-full bg-foreground/10 -z-10">
               <m.div
-                className="w-full bg-gradient-to-b from-red-500 via-orange-500 to-yellow-500 origin-top"
+                className="w-full bg-gradient-to-b from-brand-gradient-from via-brand-primary to-brand-gradient-to origin-top"
                 style={{ height: lineHeight }}
               />
             </div>
 
             {steps.map((step, index) => {
-              const emojis = ["🚀", "📅", "📄", "🤝"];
-              const displayIcon = emojis[index] || step.icon;
+              const Icon = stepIcons[index];
 
               return (
                 <m.div
@@ -120,20 +135,24 @@ export default function ProcessSection({
                 >
                   {/* Icon Container */}
                   <div className="relative flex-shrink-0">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-3xl shadow-lg shadow-orange-500/25 group-hover:scale-110 transition-transform duration-300 z-10 relative text-white">
-                      {displayIcon}
+                    <div className="relative z-10 flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-brand-gradient-from to-brand-gradient-to text-white shadow-[0_10px_30px_-10px_rgba(255,89,94,0.65)] transition-transform duration-300 group-hover:scale-110">
+                      {Icon ? (
+                        <Icon className="size-7" />
+                      ) : (
+                        <span className="text-3xl">{step.icon}</span>
+                      )}
                     </div>
                     {/* Pulse Effect */}
-                    <div className="absolute inset-0 rounded-full bg-orange-500/40 animate-ping opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <div className="absolute inset-0 rounded-full bg-brand-primary/40 animate-ping opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
 
                   {/* Content */}
                   <div className="flex-1 md:text-center pt-2 md:pt-0">
                     <div className="flex items-center md:justify-center gap-3 mb-3">
-                      <span className="text-4xl font-black text-neutral-200 dark:text-neutral-800 select-none">
+                      <span className="bg-gradient-to-br from-brand-gradient-from/30 to-brand-gradient-to/30 bg-clip-text text-4xl font-black text-transparent select-none">
                         0{index + 1}
                       </span>
-                      <h3 className="text-xl font-bold text-foreground">
+                      <h3 className="text-xl font-bold text-foreground transition-colors duration-300 group-hover:text-brand-primary">
                         {step.heading}
                       </h3>
                     </div>

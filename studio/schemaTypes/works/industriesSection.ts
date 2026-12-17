@@ -13,6 +13,13 @@ export default defineType({
     defineField({ name: "sectionHeading_en", title: "Section Heading (English)", type: "string", fieldset: "en", validation: (Rule) => Rule.required() }),
     defineField({ name: "accentText_en", title: "Accent Text (English)", type: "string", fieldset: "en", validation: (Rule) => Rule.required() }),
     defineField({
+      name: "countLabel_en",
+      title: "Count Label (English)",
+      description: "Short label shown above the industry pills, for example \"15 industries\".",
+      type: "string",
+      fieldset: "en",
+    }),
+    defineField({
       name: "industries_en",
       title: "Industries (English)",
       type: "array",
@@ -22,7 +29,15 @@ export default defineType({
           fields: [
             { name: "name", type: "string", title: "Industry Name", validation: (Rule) => Rule.required() },
             { name: "emoji", type: "string", title: "Emoji/Icon", validation: (Rule) => Rule.required() },
+            { name: "comingSoon", type: "boolean", title: "Coming Soon", initialValue: false },
           ],
+          preview: {
+            select: { title: "name", subtitle: "comingSoon" },
+            prepare: ({ title, subtitle }) => ({
+              title: title || "Untitled industry",
+              subtitle: subtitle ? "Coming Soon" : undefined,
+            }),
+          },
         },
       ],
       fieldset: "en",
@@ -31,6 +46,13 @@ export default defineType({
     // Amharic fields
     defineField({ name: "sectionHeading_am", title: "Section Heading (Amharic)", type: "string", fieldset: "am", validation: (Rule) => Rule.required() }),
     defineField({ name: "accentText_am", title: "Accent Text (Amharic)", type: "string", fieldset: "am", validation: (Rule) => Rule.required() }),
+    defineField({
+      name: "countLabel_am",
+      title: "Count Label (Amharic)",
+      description: "Short label shown above the industry pills.",
+      type: "string",
+      fieldset: "am",
+    }),
     defineField({
       name: "industries_am",
       title: "Industries (Amharic)",
@@ -41,7 +63,15 @@ export default defineType({
           fields: [
             { name: "name", type: "string", title: "Industry Name", validation: (Rule) => Rule.required() },
             { name: "emoji", type: "string", title: "Emoji/Icon", validation: (Rule) => Rule.required() },
+            { name: "comingSoon", type: "boolean", title: "Coming Soon", initialValue: false },
           ],
+          preview: {
+            select: { title: "name", subtitle: "comingSoon" },
+            prepare: ({ title, subtitle }) => ({
+              title: title || "Untitled industry",
+              subtitle: subtitle ? "Coming Soon" : undefined,
+            }),
+          },
         },
       ],
       fieldset: "am",

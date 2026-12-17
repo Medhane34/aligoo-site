@@ -1,96 +1,86 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 
-const LanguageSwitcher = () => {
-  const pathname = usePathname();
+import { navCopy } from "@/lib/navigation";
+
+type LanguageSwitcherProps = {
+  tone?: "auto" | "dark";
+  className?: string;
+};
+
+const LanguageSwitcher = ({
+  tone = "auto",
+  className = "",
+}: LanguageSwitcherProps) => {
+  const pathname = usePathname() || "/";
   const router = useRouter();
-  const [lang, setLang] = useState<"en" | "am">("en");
-
-  useEffect(() => {
-    if (pathname.startsWith("/am")) {
-      setLang("am");
-    } else {
-      setLang("en");
-    }
-  }, [pathname]);
+  const lang: "en" | "am" = pathname.startsWith("/am") ? "am" : "en";
+  const copy = navCopy[lang];
 
   const toggleLanguage = () => {
     const newLang = lang === "en" ? "am" : "en";
+    let newPath: string;
 
-    setLang(newLang);
-
-    // Replace logic: /en/... -> /am/... OR /am/... -> /en/...
-    // If path is just "/" or missing lang prefix, handle gracefully.
-    let newPath = pathname;
-
-    if (lang === "en") {
-      // Switching to Amharic
-      if (pathname.startsWith("/en")) {
-        newPath = pathname.replace("/en", "/am");
-      } else {
-        // Fallback if somehow at root without locale (though middleware usually handles this)
-        newPath = `/am${pathname}`;
-      }
+    if (pathname === "/am" || pathname.startsWith("/am/")) {
+      newPath = pathname.replace(/^\/am/, "/en");
+    } else if (pathname === "/en" || pathname.startsWith("/en/")) {
+      newPath = pathname.replace(/^\/en/, "/am");
     } else {
-      // Switching to English
-      if (pathname.startsWith("/am")) {
-        newPath = pathname.replace("/am", "/en");
-      } else {
-        newPath = `/en${pathname}`;
-      }
+      newPath = `/${newLang}${pathname === "/" ? "" : pathname}`;
     }
 
     router.push(newPath);
   };
 
-  return (
-    <div className="flex items-start justify-start mt-6">
-      <div
-        className="relative w-32 h-10 bg-gray-800 rounded-full cursor-pointer flex items-center p-1 shadow-inner border border-gray-700"
-        onClick={toggleLanguage}
-      >
-        {/* Sliding Background */}
-        <motion.div
-          layout
-          className="absolute w-14 h-8 bg-brand-primary rounded-full shadow-lg"
-          style={{
-            left: lang === "en" ? "4px" : "calc(100% - 60px)", // 60px = 56px width + 4px padding
-          }}
-          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-        />
+  const label = lang === "en" ? copy.switchToAmharic : copy.switchToEnglish;
 
-        {/* English Label */}
-        <div className="flex-1 flex items-center justify-center z-10 text-xs font-semibold select-none gap-1">
-          <span
-            className={`transition-colors duration-200 ${lang === "en" ? "text-white" : "text-gray-500"}`}
-          >
-            🇺🇸
-          </span>
-          <span
-            className={`transition-colors duration-200 ${lang === "en" ? "text-white" : "text-gray-500"}`}
-          >
-            EN
-          </span>
-        </div>
-        |
-        {/* Amharic Label */}
-        <div className="flex-1 flex items-center justify-center z-10 text-xs font-semibold select-none gap-1">
-          <span
-            className={`transition-colors duration-200 ${lang === "am" ? "text-white" : "text-gray-500"}`}
-          >
-            🇪🇹
-          </span>
-          <span
-            className={`transition-colors duration-200 ${lang === "am" ? "text-white" : "text-gray-500"}`}
-          >
-            AM
-          </span>
-        </div>
-      </div>
-    </div>
+  return (
+    <button
+      aria-checked={lang === "am"}
+      aria-label={label}
+      className={`relative inline-flex h-9 w-[88px] shrink-0 items-center rounded-full border p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
+        tone === "dark"
+          ? "border-white/15 bg-white/10"
+          : "border-foreground/15 bg-foreground/5"
+      } ${className}`}
+      role="switch"
+      title={label}
+      type="button"
+      onClick={toggleLanguage}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute inset-y-1 left-1 w-10 rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to shadow-[0_4px_14px_-4px_rgba(255,89,94,0.65)] transition-transform duration-300 ease-out ${
+          lang === "am" ? "translate-x-10" : "translate-x-0"
+        }`}
+      />
+      <span
+        aria-hidden="true"
+        className={`relative z-10 flex h-full flex-1 items-center justify-center text-[11px] font-bold tracking-wide transition-colors ${
+          lang === "en"
+            ? "text-white"
+            : tone === "dark"
+              ? "text-white/55"
+              : "text-muted-foreground"
+        }`}
+      >
+        EN
+      </span>
+      <span
+        aria-hidden="true"
+        className={`relative z-10 flex h-full flex-1 items-center justify-center text-[11px] font-bold tracking-wide transition-colors ${
+          lang === "am"
+            ? "text-white"
+            : tone === "dark"
+              ? "text-white/55"
+              : "text-muted-foreground"
+        }`}
+      >
+        AM
+      </span>
+    </button>
   );
 };
 

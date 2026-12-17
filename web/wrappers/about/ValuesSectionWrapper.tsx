@@ -9,7 +9,7 @@ interface ValuesWrapperProps {
 }
 
 export default function ValuesWrapper({ data, lang }: ValuesWrapperProps) {
-  if (!data || data.values.length < 5) {
+  if (!data || !data.values?.length) {
     return (
       <div className="py-12 text-center text-gray-500">
         Values section not available or incomplete

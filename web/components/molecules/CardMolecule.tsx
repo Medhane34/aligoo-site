@@ -33,6 +33,7 @@ interface CardMoleculeProps extends CardVariants {
   children: React.ReactNode;
   className?: string;
   onClick?: () => void;
+  animate?: boolean;
 }
 
 export default function CardMolecule({
@@ -41,6 +42,7 @@ export default function CardMolecule({
   children,
   className,
   onClick,
+  animate = true,
 }: CardMoleculeProps) {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -58,9 +60,9 @@ export default function CardMolecule({
     return (
       <motion.div
         className={card({ variant, padding, className }) + " group"}
-        initial={{ opacity: 0, y: 20 }}
+        initial={animate ? { opacity: 0, y: 20 } : false}
         viewport={{ once: true }}
-        whileInView={{ opacity: 1, y: 0 }}
+        whileInView={animate ? { opacity: 1, y: 0 } : undefined}
         onClick={onClick}
         onMouseMove={handleMouseMove}
       >
@@ -101,9 +103,9 @@ export default function CardMolecule({
   return (
     <motion.div
       className={card({ variant, padding, className })}
-      initial={{ opacity: 0, y: 20 }}
+      initial={animate ? { opacity: 0, y: 20 } : false}
       viewport={{ once: true }}
-      whileInView={{ opacity: 1, y: 0 }}
+      whileInView={animate ? { opacity: 1, y: 0 } : undefined}
       onClick={onClick}
     >
       {children}

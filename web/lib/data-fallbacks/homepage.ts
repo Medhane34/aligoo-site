@@ -89,19 +89,19 @@ export const FALLBACK_SERVICES = {
           title: "Digital Marketing Strategy",
           description:
             "Make the right moves, in the right channels, at the right time.",
-          link: `en/services/digital-marketing`,
+          link: `/services/digital-marketing`,
           iconUrl: null,
         },
         {
           title: "Content Strategy",
           description: "Build a brand story people actually care about.",
-          link: `en/services/content-strategy`,
+          link: `/services/content-marketing`,
           iconUrl: null,
         },
         {
           title: "Funnel Mapping",
           description: "Design journeys that convert strangers into superfans.",
-          link: `en/services/funnel-mapping`,
+          link: `/services/funnel-mapping`,
           iconUrl: null,
         },
       ],
@@ -115,14 +115,14 @@ export const FALLBACK_SERVICES = {
           title: "Web Design",
           description:
             "Beautiful, blazing-fast websites that work hard for your brand.",
-          link: `en/services/web-design`,
+          link: `/services/web-design`,
           iconUrl: null,
         },
         {
           title: "Graphic Design",
           description:
             "Scroll-stopping visuals that turn interest into clicks.",
-          link: `en/services/graphic-design`,
+          link: `/services/graphic-design`,
           iconUrl: null,
         },
       ],
@@ -135,19 +135,19 @@ export const FALLBACK_SERVICES = {
         {
           title: "Facebook & Instagram Ads",
           description: "Modern, responsive websites.",
-          link: `en/services/web-design`,
+          link: `/services/facebook-ad`,
           iconUrl: null,
         },
         {
           title: "SEO",
           description: "Rank higher on Google.",
-          link: `en/services/seo`,
+          link: `/services/seo`,
           iconUrl: null,
         },
         {
           title: "TikTok Ads",
           description: "Optimize customer journey.",
-          link: `en/services/tiktok-ad`,
+          link: `/services/tiktok-ad`,
           iconUrl: null,
         },
       ],
@@ -162,19 +162,19 @@ export const FALLBACK_SERVICES = {
         {
           title: "ዲጂታል ግብይት ስትራቴጂ",
           description: "ትክክለኛውን እርምጃ በትክክለኛው ቻናል በትክክለኛው ጊዜ ያድርጉ።",
-          link: `en/services/digital-marketing`,
+          link: `/services/digital-marketing`,
           iconUrl: null,
         },
         {
           title: "የይዘት ስትራቴጂ",
           description: "ሰዎች በእውነት የሚጨነቁበት የብራንድ ታሪክ ይገንቡ።",
-          link: `en/services/content-strategy`,
+          link: `/services/content-marketing`,
           iconUrl: null,
         },
         {
           title: "የፈንገል ካርታ",
           description: "እንግዳዎችን ወደ ሱፐርፋን የሚቀይሩ ጉዞዎችን ዲዛይን ያድርጉ።",
-          link: `en/services/funnel-mapping`,
+          link: `/services/funnel-mapping`,
           iconUrl: null,
         },
       ],
@@ -187,13 +187,13 @@ export const FALLBACK_SERVICES = {
         {
           title: "ድር ጣቢያ ዲዛይን",
           description: "ቆንጆ፣ በጣም ፈጣን ድር ጣቢያዎች ለብራንድህ በትጋት ይሰራሉ።",
-          link: `en/services/digital-marketing`,
+          link: `/services/web-design`,
           iconUrl: null,
         },
         {
           title: "ግራፊክ ዲዛይን",
           description: "ፍላጎትን ወደ ክሊክ የሚቀይሩ ስክሮል-ማቆሚያ ቪዥዋሎች።",
-          link: `en/services/digital-marketing`,
+          link: `/services/graphic-design`,
           iconUrl: null,
         },
       ],
@@ -206,7 +206,7 @@ export const FALLBACK_SERVICES = {
         {
           title: "ፌስቡክ እና ኢንስታግራም ማስታወቂያዎች",
           description: "ዘመናዊ፣ ምላሽ የሚሰጡ ድር ጣቢያዎች።",
-          link: "/services/web-design",
+          link: "/services/facebook-ad",
           iconUrl: null,
         },
         {
@@ -235,19 +235,19 @@ export const FALLBACK_SERVICES = {
           title: "Digital Marketing Strategy",
           description:
             "Make the right moves, in the right channels, at the right time.",
-          link: `en/services/digital-marketing`,
+          link: `/services/digital-marketing`,
           iconUrl: null,
         },
         {
           title: "Content Strategy",
           description: "Build a brand story people actually care about.",
-          link: `en/services/content-strategy`,
+          link: `/services/content-marketing`,
           iconUrl: null,
         },
         {
           title: "Funnel Mapping",
           description: "Design journeys that convert strangers into superfans.",
-          link: `en/services/funnel-mapping`,
+          link: `/services/funnel-mapping`,
           iconUrl: null,
         },
       ],
@@ -261,14 +261,14 @@ export const FALLBACK_SERVICES = {
           title: "Web Design",
           description:
             "Beautiful, blazing-fast websites that work hard for your brand.",
-          link: `en/services/content-strategy`,
+          link: `/services/web-design`,
           iconUrl: null,
         },
         {
           title: "Graphic Design",
           description:
             "Scroll-stopping visuals that turn interest into clicks.",
-          link: `en/services/content-strategy`,
+          link: `/services/graphic-design`,
           iconUrl: null,
         },
       ],
@@ -281,7 +281,7 @@ export const FALLBACK_SERVICES = {
         {
           title: "Facebook & Instagram Ads",
           description: "Modern, responsive websites.",
-          link: "/services/web-design",
+          link: "/services/facebook-ad",
           iconUrl: null,
         },
         {

@@ -70,3 +70,28 @@ export const ABOUT_PAGE_QUERY = groq`
     }
   }
 `;
+
+export const ABOUT_JOURNEY_QUERY = groq`
+  *[_type == "aboutJourneySection"][0] {
+    "heading": select($lang == "am" => heading_am, heading_en),
+    "accentText": select($lang == "am" => accentText_am, accentText_en),
+    "milestones": select($lang == "am" => milestones_am, milestones_en)[] {
+      year,
+      title,
+      description
+    }
+  }
+`;
+
+export const ABOUT_CTA_QUERY = groq`
+  *[_type == "aboutClosingCta"][0] {
+    "badge": select($lang == "am" => badge_am, badge_en),
+    "heading": select($lang == "am" => heading_am, heading_en),
+    "subheading": select($lang == "am" => subheading_am, subheading_en),
+    "primaryButtonText": select($lang == "am" => primaryButtonText_am, primaryButtonText_en),
+    "secondaryButtonText": select($lang == "am" => secondaryButtonText_am, secondaryButtonText_en),
+    "note": select($lang == "am" => note_am, note_en),
+    primaryButtonUrl,
+    secondaryButtonUrl
+  }
+`;

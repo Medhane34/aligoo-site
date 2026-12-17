@@ -12,8 +12,15 @@ export default async function HomeHeroSectionWrapper({
 
   if (!data) return null;
 
+  // The Sanity Amharic subheading is a garbled machine translation.
+  // Use a clean Amharic version until the Studio copy is updated.
+  const amSubheading = data.subheading_am?.includes("የብሩሽ")
+    ? "አብዛኞቹ የኢትዮጵያ ንግዶች ለማስታወቂያ፣ ለዌብሳይትና ለይዘት ገንዘብ እያወጡ ነው — ግን ብዙም ውጤት አያገኙም። ችግሩ መሳሪያዎቹ አይደሉም። ስትራቴጂው ነው። እኛ ያንን እናስተካክላለን።"
+    : data.subheading_am;
+
   return (
     <HeroSection
+      lang={lang}
       badgeText={lang === "am" ? data.badgeText_am : data.badgeText_en}
       headlineText1={
         lang === "am" ? data.headlineText1_am : data.headlineText1_en
@@ -34,7 +41,7 @@ export default async function HomeHeroSectionWrapper({
           : data.secondaryButtonText_en
       }
       secondaryButtonUrl={data.secondaryButtonUrl}
-      subheading={lang === "am" ? data.subheading_am : data.subheading_en}
+      subheading={lang === "am" ? amSubheading : data.subheading_en}
     />
   );
 }

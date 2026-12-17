@@ -1,7 +1,16 @@
 // src/lib/about.ts
 
 import { client } from "@/src/sanity/client";
-import { ABOUT_PAGE_QUERY } from "@/sanity/queries/about";
+import {
+  ABOUT_CTA_QUERY,
+  ABOUT_JOURNEY_QUERY,
+  ABOUT_PAGE_QUERY,
+} from "@/sanity/queries/about";
+import {
+  aboutFallbacks,
+  type AboutClosingCtaData,
+  type AboutJourneyData,
+} from "@/lib/aboutFallbacks";
 
 // ────────────────────────────────────────────────
 // Existing types (Intro + Values) – no change
@@ -118,5 +127,97 @@ export async function fetchAboutPageData(
       meaning: null,
       team: null,
     };
+  }
+}
+
+function pickLang(
+  doc: Record<string, unknown> | null | undefined,
+  key: string,
+  lang: "en" | "am",
+  fallback: string,
+): string {
+  const raw = doc?.[`${key}_${lang}`];
+
+  return typeof raw === "string" && raw.trim() ? raw.trim() : fallback;
+}
+
+export async function fetchAboutJourney(
+  lang: "en" | "am" = "en",
+): Promise<AboutJourneyData> {
+  const fallback = aboutFallbacks[lang].journey;
+
+  try {
+    const doc = await client.fetch<{
+      heading?: string;
+      accentText?: string;
+      milestones?: Array<{
+        year?: string;
+        title?: string;
+        description?: string;
+      }>;
+    } | null>(ABOUT_JOURNEY_QUERY, { lang });
+
+    const milestones = (doc?.milestones ?? [])
+      .filter(
+        (item) =>
+          item?.year?.trim() && item?.title?.trim() && item?.description?.trim(),
+      )
+      .map((item) => ({
+        year: item.year!.trim(),
+        title: item.title!.trim(),
+        description: item.description!.trim(),
+      }));
+
+    return {
+      heading: doc?.heading?.trim() || fallback.heading,
+      accentText: doc?.accentText?.trim() || fallback.accentText,
+      milestones: milestones.length > 0 ? milestones : fallback.milestones,
+    };
+  } catch (error) {
+    console.error("Error fetching about journey:", error);
+
+    return fallback;
+  }
+}
+
+export async function fetchAboutCta(
+  lang: "en" | "am" = "en",
+): Promise<AboutClosingCtaData> {
+  const fallback = aboutFallbacks[lang].cta;
+
+  try {
+    const doc = await client.fetch<Record<string, string | undefined> | null>(
+      ABOUT_CTA_QUERY,
+      { lang },
+    );
+
+    if (!doc) return fallback;
+
+    return {
+      badge: pickLang(doc, "badge", lang, fallback.badge),
+      heading: pickLang(doc, "heading", lang, fallback.heading),
+      subheading: pickLang(doc, "subheading", lang, fallback.subheading),
+      primaryButtonText: pickLang(
+        doc,
+        "primaryButtonText",
+        lang,
+        fallback.primaryButtonText,
+      ),
+      primaryButtonUrl:
+        doc.primaryButtonUrl?.trim() || fallback.primaryButtonUrl,
+      secondaryButtonText: pickLang(
+        doc,
+        "secondaryButtonText",
+        lang,
+        fallback.secondaryButtonText,
+      ),
+      secondaryButtonUrl:
+        doc.secondaryButtonUrl?.trim() || fallback.secondaryButtonUrl,
+      note: pickLang(doc, "note", lang, fallback.note),
+    };
+  } catch (error) {
+    console.error("Error fetching about CTA:", error);
+
+    return fallback;
   }
 }

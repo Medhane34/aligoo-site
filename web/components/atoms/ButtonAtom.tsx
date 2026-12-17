@@ -10,7 +10,7 @@ const button = tv({
   variants: {
     variant: {
       primary:
-        "bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-2xl shadow-orange-500/40 hover:shadow-orange-500/60 border-0",
+        "bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to text-white shadow-2xl shadow-brand-gradient-from/40 hover:shadow-brand-gradient-from/60 border-0",
       secondary:
         "bg-white text-neutral-900 hover:bg-neutral-100 border border-neutral-200 shadow-sm",
       outline:

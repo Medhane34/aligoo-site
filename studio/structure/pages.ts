@@ -61,6 +61,8 @@ export const pages = (S: StructureBuilder) =>
                   _type in [
                    "aboutIntroSection",
                     "aboutOurWaySection",
+                    "aboutJourneySection",
+                    "aboutClosingCta",
                     "valuesSection",
                     "teamSection", 
                     "meaningSection", 
@@ -79,7 +81,12 @@ export const pages = (S: StructureBuilder) =>
                 .filter(
                   `_type in [
                     "featuredCaseStudy",
-                    "industriesSection"
+                    "worksResultsBand",
+                    "worksServicesBridge",
+                    "worksProcessSection",
+                    "worksTestimonials",
+                    "industriesSection",
+                    "worksClosingCta"
                   ]`
                 )
             ),

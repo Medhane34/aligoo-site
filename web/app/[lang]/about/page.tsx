@@ -16,6 +16,10 @@ const ValuesWrapper = dynamic(() =>
 );
 const MeaningWrapper = dynamic(() => import("@/wrappers/about/MeaningWrapper"));
 const OurWayWrapper = dynamic(() => import("@/wrappers/about/OurWayWrapper"));
+const JourneyWrapper = dynamic(() => import("@/wrappers/about/JourneyWrapper"));
+const AboutCtaWrapper = dynamic(() =>
+  import("@/wrappers/about/AboutCtaWrapper"),
+);
 import { fetchAboutPageData } from "@/lib/about";
 
 export async function generateMetadata({
@@ -63,8 +67,9 @@ export default async function AboutPage({
         headlineText1="We Build Brands "
         headlineText2="that actually "
         headlineText3="moves people."
+        lang={locale}
         primaryButtonText="Talk to the real team"
-        primaryButtonUrl="/strategy-session"
+        primaryButtonUrl={`/${locale}/strategy-session`}
         secondaryButtonText="Read Our Story"
         secondaryButtonUrl="#intro-section"
         subheading="We’re not just another agency. We’re your unfair advantage..."
@@ -72,42 +77,26 @@ export default async function AboutPage({
 
       <Container>
         <div id="intro-section">
-          <AboutIntroWrapper
-            data={data.intro}
-            lang={locale} // ← pass locale if Intro still needs it
-          />
+          <AboutIntroWrapper data={data.intro} lang={locale} />
         </div>
       </Container>
 
-
-      <Container>
-        <div className="section-deferred">
-          <MeaningWrapper data={data.meaning} lang={locale} />
-        </div>
-      </Container>
-      <Container>
-        <div className="section-deferred">
-          <ValuesWrapper
-            data={data.values}
-            lang={locale} // ← pass locale if Values still needs it
-          />
-
-        </div>
-      </Container>
-      <Container>
-        <div className="section-deferred">
-          <OurWayWrapper data={data.ourWay} lang={locale} />
-        </div>
-      </Container>
-      <Container>
-        <div className="section-deferred">
-          <TeamWrapper data={data.team} lang={locale} />
-        </div>
-      </Container>
-
-      {/* Temporarily comment out other sections while testing */}
-      {/* <Container><MeaningWrapper data={data.meaning} lang={locale} /></Container> */}
-      {/* ... */}
+      <div className="section-deferred">
+        <MeaningWrapper data={data.meaning} lang={locale} />
+      </div>
+      <div className="section-deferred">
+        <ValuesWrapper data={data.values} lang={locale} />
+      </div>
+      <div className="section-deferred">
+        <OurWayWrapper data={data.ourWay} lang={locale} />
+      </div>
+      <div className="section-deferred">
+        <JourneyWrapper lang={locale} />
+      </div>
+      <div className="section-deferred">
+        <TeamWrapper data={data.team} lang={locale} />
+      </div>
+      <AboutCtaWrapper lang={locale} />
     </>
   );
 }

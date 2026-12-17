@@ -114,7 +114,7 @@ export const TESTIMONIALS_SECTION_QUERY = (lang: "en" | "am") => groq`
   *[_type == "testimonial"][0] {
     heading_${lang},
     subheading_${lang},
-    "testimonials": testimonials_${lang}[] {
+    "testimonials": coalesce(testimonials_${lang}, testimonials_en)[] {
       name,
       username,
       "body": body,

@@ -14,6 +14,7 @@ export default async function CTAWEBSectionWrapper({
 
   return (
     <CTABottomSection
+      lang={lang}
       heading={lang === "am" ? data.heading_am : data.heading_en}
       primaryButtonText={
         lang === "am" ? data.primaryButtonText_am : data.primaryButtonText_en

@@ -54,8 +54,12 @@ export default function StatsSection({
   return (
     <LazyMotion features={domAnimation}>
       <section className="relative py-24 bg-background-light dark:bg-background-dark overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-[42rem] max-w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-brand-gradient-from/10 via-brand-primary/5 to-brand-gradient-to/10 blur-3xl"
+        />
         {/* Container */}
-        <div className="container mx-auto px-4">
+        <div className="relative container mx-auto px-4">
           {/* Stats Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12 md:gap-8 justify-items-center">
             {stats.map((stat, i) => (
@@ -67,7 +71,7 @@ export default function StatsSection({
                 viewport={{ once: true }}
                 whileInView={{ opacity: 1, y: 0 }}
               >
-                <h3 className="text-5xl md:text-7xl font-black tracking-tighter bg-gradient-to-r from-red-500 to-yellow-500 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform duration-300">
+                <h3 className="text-5xl md:text-7xl font-black tracking-tighter bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform duration-300">
                   <Counter {...stat} />
                 </h3>
                 <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground">

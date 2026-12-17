@@ -38,13 +38,19 @@ export default function AboutUsSection({
         <div className="container mx-auto px-4 flex flex-col md:flex-row items-center gap-12">
           {/* Left Column: Image */}
           <m.div
-            className="w-full md:w-1/2 flex flex-col items-center justify-center gap-6"
+            className="relative w-full md:w-1/2 flex flex-col items-center justify-center gap-6"
             initial="hidden"
             variants={imageVariants}
             viewport={{ once: true }}
             whileInView="visible"
           >
-            <CreativeCore />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-brand-gradient-from/15 to-brand-gradient-to/15 blur-3xl"
+            />
+            <div className="relative">
+              <CreativeCore />
+            </div>
             <p className="text-center text-sm font-medium tracking-wide text-muted-foreground/80 max-w-xs mx-auto italic">
               &ldquo;Igniting the creative energy that makes your business glow
               globally.&rdquo;
@@ -72,23 +78,24 @@ export default function AboutUsSection({
               variants={textVariants}
             >
               <HeadingAtom
-                className="text-text-light dark:text-text-dark"
                 size="sm"
                 title={accentText}
                 variant="gradient"
               />
             </m.div>
-            {paragraphs.map((p, i) => (
-              <m.div key={i} variants={textVariants}>
-                <p className="text-body">{p}</p>
-                <br />
-              </m.div>
-            ))}
+            <div className="space-y-4">
+              {paragraphs.map((p, i) => (
+                <m.div key={i} variants={textVariants}>
+                  <p className="text-body leading-relaxed">{p}</p>
+                </m.div>
+              ))}
+            </div>
             <m.div className="pt-6" variants={ButtonVariants}>
-              <Link href={buttonUrl} />
-              <ButtonAtom shimmer size="md" variant="primary">
-                {buttonText}
-              </ButtonAtom>
+              <Link className="inline-block" href={buttonUrl}>
+                <ButtonAtom shimmer size="md" variant="primary">
+                  {buttonText}
+                </ButtonAtom>
+              </Link>
             </m.div>
           </m.div>
         </div>

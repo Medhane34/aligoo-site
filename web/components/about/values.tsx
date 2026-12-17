@@ -1,16 +1,15 @@
 // app/about/ValuesSection.tsx
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
+import { ArrowUpRight, Plus } from "lucide-react";
 
 import {
   SectionHeading,
   AccentText,
-  Paragraph,
 } from "@/components/ui/typography";
-import { PrimaryButton } from "@/components/atoms/button";
 
 export interface ValueCard {
   emoji: string;
@@ -29,15 +28,6 @@ export interface ValuesSectionProps {
   lang: "en" | "am";
 }
 
-const cardVariants = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.6, ease: "easeInOut" },
-  },
-};
-
 export default function ValuesSection({
   sectionHeading,
   accentText,
@@ -47,172 +37,162 @@ export default function ValuesSection({
   lang,
 }: ValuesSectionProps) {
   const isAmharic = lang === "am";
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  // Always expect exactly 5 cards (your design requires it)
-  const [card1, card2, card3, card4, card5] = values;
+  if (!Array.isArray(values) || values.length === 0) return null;
+
+  const safeActive = Math.min(activeIndex, values.length - 1);
 
   // Fallback URL if buttonUrl is null/undefined
   const safeButtonUrl =
     buttonUrl || "https://aligoo-digital.agency/strategy-session";
 
   return (
-    <section className="py-20 sm:px-6 lg:px-8 bg-background-light dark:bg-background-dark">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-3 grid-rows-2 gap-8">
-          {/* Row 1, Col 1: Heading + Button */}
-          <div className="row-span-1 col-span-1 flex flex-col justify-between">
-            <div>
-              <SectionHeading
-                className={`text-heading mb-4 ${isAmharic ? "font-amharicHeading text-5xl" : "text-4xl"}`}
-              >
-                {sectionHeading}
-              </SectionHeading>
+    <section className="relative overflow-hidden bg-background-light py-16 text-text-light dark:bg-background-dark dark:text-text-dark md:py-24">
+      {/* Top divider and soft brand glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-primary/50 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-1/4 size-80 rounded-full bg-gradient-to-br from-brand-gradient-from/15 to-brand-gradient-to/5 blur-3xl"
+      />
+
+      <div className="relative container mx-auto px-4">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-16">
+          {/* Left: heading, accent, CTA */}
+          <div className="lg:sticky lg:top-28 lg:col-span-5">
+            <SectionHeading
+              className={`text-heading uppercase ${
+                isAmharic ? "font-amharicHeading" : ""
+              }`}
+            >
+              {sectionHeading}
+            </SectionHeading>
+            {accentText && (
               <AccentText
-                className={`normal-case text-lg ${isAmharic ? "font-amharicBody text-2xl leading-relaxed" : ""}`}
+                className={`mt-3 normal-case ${
+                  isAmharic ? "font-amharicBody text-xl md:text-2xl leading-relaxed" : ""
+                }`}
               >
                 {accentText}
               </AccentText>
-            </div>
+            )}
 
-            <div className="mt-8">
-              <Link href={safeButtonUrl}>
-                <PrimaryButton className="w-full sm:w-auto" size="lg">
-                  {buttonText}
-                  {buttonText || "Get In Touch"}
-                </PrimaryButton>
-              </Link>
-            </div>
+            {buttonText && (
+              <div className="mt-8">
+                <Link
+                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-primary/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-light"
+                  href={safeButtonUrl}
+                >
+                  {buttonText.trim()}
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </Link>
+              </div>
+            )}
           </div>
 
-          {/* Card 1 */}
-          {card1 && (
-            <motion.div
-              className=" bg-white/10 backdrop-blur-xl rounded-3xl p-10 border border-white/20 
-                rounded-2xl shadow-lg flex flex-col justify-center
-                hover:scale-[1.03] hover:shadow-2xl transition-all duration-300
-                 
-              "
-              initial="hidden"
-              variants={cardVariants}
-              viewport={{ once: true }}
-              whileInView="visible"
-            >
-              <h3
-                className={`font-bold text-2xl mb-2 text-text-light dark:text-text-dark ${isAmharic ? "font-amharicHeading" : ""}`}
-              >
-                {card1.emoji} {card1.title}
-              </h3>
-              <p
-                className={`text-base leading-relaxed text-text-light dark:text-text-dark ${isAmharic ? "font-amharicBody text-lg" : ""}`}
-              >
-                {card1.description}
-              </p>
-            </motion.div>
-          )}
+          {/* Right: interactive value accordion, no cards */}
+          <div className="lg:col-span-7">
+            <div className="border-t border-foreground/10">
+              {values.map((value, index) => {
+                const isActive = index === safeActive;
 
-          {/* Card 2 */}
-          {card2 && (
-            <motion.div
-              className=" bg-white/10 backdrop-blur-xl rounded-3xl p-12 border border-white/20 
-                rounded-2xl shadow-lg p-8 flex flex-col justify-center
-                hover:scale-[1.03] hover:shadow-2xl transition-all duration-300
-                 
-              "
-              initial="hidden"
-              variants={cardVariants}
-              viewport={{ once: true }}
-              whileInView="visible"
-            >
-              <h3
-                className={`font-bold text-2xl mb-4 text-text-light dark:text-text-dark ${isAmharic ? "font-amharicHeading" : ""}`}
-              >
-                {card2.emoji} {card2.title}
-              </h3>
-              <p
-                className={`text-base leading-relaxed text-text-light dark:text-text-dark ${isAmharic ? "font-amharicBody text-lg" : ""}`}
-              >
-                {card2.description}
-              </p>
-            </motion.div>
-          )}
+                return (
+                  <div
+                    key={`${value.title}-${index}`}
+                    className="relative border-b border-foreground/10"
+                  >
+                    {isActive && (
+                      <>
+                        <motion.span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-brand-primary/[0.09] via-brand-primary/[0.03] to-transparent"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.25 }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-0 top-0 h-full w-[3px] rounded-r-full bg-gradient-to-b from-brand-gradient-from to-brand-gradient-to"
+                        />
+                      </>
+                    )}
 
-          {/* Card 3 */}
-          {card3 && (
-            <motion.div
-              className=" bg-white/10 backdrop-blur-xl rounded-3xl p-12 border border-white/20 
-                rounded-2xl shadow-lg p-8 flex flex-col justify-center
-                hover:scale-[1.03] hover:shadow-2xl transition-all duration-300
-                 
-              "
-              initial="hidden"
-              variants={cardVariants}
-              viewport={{ once: true }}
-              whileInView="visible"
-            >
-              <h3
-                className={`font-bold text-2xl mb-4 text-text-light dark:text-text-dark ${isAmharic ? "font-amharicHeading" : ""}`}
-              >
-                {card3.emoji} {card3.title}
-              </h3>
-              <p
-                className={`text-base leading-relaxed text-text-light dark:text-text-dark ${isAmharic ? "font-amharicBody text-lg" : ""}`}
-              >
-                {card3.description}
-              </p>
-            </motion.div>
-          )}
+                    <button
+                      aria-expanded={isActive}
+                      className="relative flex w-full items-center gap-3 py-5 text-left md:gap-4 md:py-6"
+                      type="button"
+                      onClick={() =>
+                        setActiveIndex(isActive ? -1 : index)
+                      }
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-7 shrink-0 font-mono text-sm font-extrabold tabular-nums text-transparent md:text-base"
+                      >
+                        <span className="bg-gradient-to-br from-brand-gradient-from to-brand-gradient-to bg-clip-text">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="text-xl md:text-2xl"
+                      >
+                        {value.emoji}
+                      </span>
+                      <span
+                        className={`min-w-0 flex-1 text-lg font-bold transition-colors duration-300 md:text-2xl ${
+                          isActive
+                            ? "text-foreground"
+                            : "text-foreground/70"
+                        } ${isAmharic ? "font-amharicHeading" : ""}`}
+                      >
+                        {value.title}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`flex size-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+                          isActive
+                            ? "rotate-45 border-transparent bg-gradient-to-br from-brand-gradient-from to-brand-gradient-to text-white"
+                            : "border-foreground/15 text-muted-foreground"
+                        }`}
+                      >
+                        <Plus className="size-4" />
+                      </span>
+                    </button>
 
-          {/* Card 4 — Special dark card */}
-          {card4 && (
-            <motion.div
-              className=" bg-white/10 backdrop-blur-xl rounded-3xl p-12 border border-white/20 
-                rounded-2xl shadow-lg p-8 flex flex-col justify-center
-                hover:scale-[1.03] hover:shadow-2xl transition-all duration-300
-                
-              "
-              initial="hidden"
-              variants={cardVariants}
-              viewport={{ once: true }}
-              whileInView="visible"
-            >
-              <h3
-                className={`font-bold text-2xl mb-6 text-text-light  ${isAmharic ? "font-amharicHeading" : ""}`}
-              >
-                {card4.emoji} {card4.title}
-              </h3>
-              <Paragraph
-                className={`text-lg leading-loose   ${isAmharic ? "font-amharicBody text-xl" : ""}`}
-              >
-                {card4.description}
-              </Paragraph>
-            </motion.div>
-          )}
-
-          {/* Card 5 */}
-          {card5 && (
-            <motion.div
-              className=" bg-white/10 backdrop-blur-xl rounded-3xl p-12 border border-white/20 
-                rounded-2xl shadow-lg p-8 flex flex-col justify-center
-                hover:scale-[1.03] hover:shadow-2xl transition-all duration-300
-                 
-              "
-              initial="hidden"
-              variants={cardVariants}
-              viewport={{ once: true }}
-              whileInView="visible"
-            >
-              <h3
-                className={`font-bold text-2xl mb-4 text-text-light dark:text-text-dark ${isAmharic ? "font-amharicHeading" : ""}`}
-              >
-                {card5.emoji} {card5.title}
-              </h3>
-              <p
-                className={`text-base leading-relaxed text-text-light dark:text-text-dark ${isAmharic ? "font-amharicBody text-lg" : ""}`}
-              >
-                {card5.description}
-              </p>
-            </motion.div>
-          )}
+                    <AnimatePresence initial={false}>
+                      {isActive && (
+                        <motion.div
+                          key="content"
+                          animate={{ height: "auto", opacity: 1 }}
+                          className="overflow-hidden"
+                          exit={{ height: 0, opacity: 0 }}
+                          initial={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.3, ease: "easeInOut" }}
+                        >
+                          <p
+                            className={`relative pb-6 pl-10 pr-4 text-sm leading-relaxed text-muted-foreground md:pl-11 md:text-base ${
+                              isAmharic
+                                ? "font-amharicBody text-base md:text-lg"
+                                : ""
+                            }`}
+                          >
+                            {value.description}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

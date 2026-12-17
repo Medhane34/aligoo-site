@@ -1,12 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import { LinkedinIcon, TwitterIcon, GithubIcon } from "../icons";
 import { Sparkles } from "lucide-react";
 
+import { LinkedinIcon, TwitterIcon, GithubIcon } from "../icons";
 import HeadingAtom from "../atoms/HeadingAtom";
-import BadgeAtom from "../atoms/BadgeAtom";
 
 export type TeamMemberProps = {
   name: string;
@@ -34,23 +34,24 @@ type Props = {
   lang: "en" | "am";
 };
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 50 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.1, duration: 0.6, ease: "easeOut" },
-  }),
-};
+function getInitials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
 
 const SocialIcon = ({ href, icon: Icon }: { href: string; icon: any }) => (
   <a
-    className="p-2 rounded-full bg-white/5 hover:bg-brand-primary/20 text-muted-foreground hover:text-brand-primary transition-colors duration-300"
+    aria-label="Social profile"
+    className="flex size-9 items-center justify-center rounded-full border border-foreground/10 bg-foreground/[0.03] text-muted-foreground transition-all duration-300 hover:border-brand-primary/40 hover:bg-brand-primary/10 hover:text-brand-primary"
     href={href}
     rel="noopener noreferrer"
     target="_blank"
   >
-    <Icon size={18} />
+    <Icon size={16} />
   </a>
 );
 
@@ -61,14 +62,28 @@ export default function TeamSection({
   lang,
 }: Props) {
   const isAmharic = lang === "am";
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  if (!Array.isArray(members) || members.length === 0) return null;
+
+  const safeIndex = Math.min(activeIndex, members.length - 1);
+  const person = members[safeIndex];
+  const [firstName, ...lastName] = person.name.split(" ");
 
   return (
-    <section className="py-24 px-4 bg-background-light dark:bg-background-dark overflow-hidden relative">
-      {/* Decorative background blur */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-primary/5 rounded-full blur-[120px] pointer-events-none" />
+    <section className="relative overflow-hidden bg-background-light py-16 text-text-light dark:bg-background-dark dark:text-text-dark md:py-24">
+      {/* Top divider and brand glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-primary/50 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/3 size-[34rem] max-w-[120%] -translate-x-1/2 rounded-full bg-brand-primary/[0.07] blur-[110px]"
+      />
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center mb-20">
+      <div className="relative container mx-auto px-4">
+        <div className="text-center">
           <HeadingAtom
             align="center"
             className={`mb-4 ${isAmharic ? "font-amharicHeading" : ""}`}
@@ -76,106 +91,126 @@ export default function TeamSection({
             title={heading}
             variant="gradient"
           />
-          <p
-            className={`text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto ${isAmharic ? "font-amharicBody text-2xl leading-relaxed" : ""}`}
-          >
-            {subheading}
-          </p>
+          {subheading && (
+            <p
+              className={`mx-auto max-w-2xl text-base text-muted-foreground md:text-lg ${
+                isAmharic
+                  ? "font-amharicBody text-lg md:text-xl leading-relaxed"
+                  : ""
+              }`}
+            >
+              {subheading}
+            </p>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {members.map((person, i) => {
-            const [firstName, ...lastName] = person.name.split(" ");
+        {/* Spotlight: big portrait + member details */}
+        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 items-center gap-8 md:mt-16 lg:grid-cols-12 lg:gap-14">
+          {/* Portrait */}
+          <div className="lg:col-span-5">
+            <div className="relative mx-auto w-full max-w-sm">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-brand-gradient-from/25 to-brand-gradient-to/15 blur-2xl"
+              />
+              <div className="relative rounded-[2rem] bg-gradient-to-br from-brand-gradient-from to-brand-gradient-to p-[3px] shadow-[0_30px_60px_-25px_rgba(255,89,94,0.65)]">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[calc(2rem-3px)] bg-foreground/5">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={person.name}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="absolute inset-0"
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      initial={{ opacity: 0, scale: 1.04 }}
+                      transition={{ duration: 0.35, ease: "easeOut" }}
+                    >
+                      {person.imageUrl ? (
+                        <Image
+                          fill
+                          alt={person.imageAlt || person.name}
+                          className="object-cover"
+                          sizes="(min-width: 1024px) 24rem, 90vw"
+                          src={person.imageUrl}
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-gradient-from/20 to-brand-gradient-to/20 text-6xl font-black text-brand-primary">
+                          {getInitials(person.name)}
+                        </div>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
 
-            return (
-              <motion.article
-                key={person.name}
-                className="group relative flex flex-col bg-white/5 dark:bg-white/5 backdrop-blur-md rounded-3xl border border-white/10 p-6 transition-all duration-300 hover:bg-white/10 hover:shadow-2xl hover:shadow-brand-primary/10 hover:-translate-y-2"
-                custom={i}
-                initial="hidden"
-                variants={cardVariants}
-                viewport={{ once: true, amount: 0.2 }}
-                whileInView="visible"
-              >
-                {/* Experience Badge */}
-                {person.yearsOfExperience && (
-                  <div className="absolute top-4 right-4 z-20">
-                    <div className="bg-brand-primary/10 backdrop-blur-md border border-brand-primary/20 px-3 py-1 rounded-full text-xs font-bold text-brand-primary flex items-center gap-1 shadow-lg">
-                      <Sparkles className="fill-brand-primary/50" size={12} />
-                      {person.yearsOfExperience}
-                    </div>
-                  </div>
-                )}
-
-                <div className="relative mb-6 mx-auto">
-                  {/* Glowing Ring */}
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-brand-primary to-orange-500 opacity-0 group-hover:opacity-100 blur transition-opacity duration-300 scale-110" />
-
-                  {person.imageUrl ? (
-                    <div className="relative w-36 h-36 rounded-full overflow-hidden border-4 border-white/10 group-hover:border-transparent transition-colors duration-300">
-                      <Image
-                        fill
-                        alt={person.imageAlt || person.name}
-                        className="object-cover transition-transform duration-500 group-hover:scale-110"
-                        src={person.imageUrl}
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-36 h-36 bg-gray-700 rounded-full border-4 border-white/10 flex items-center justify-center text-4xl">
-                      👤
-                    </div>
-                  )}
-
-                  {/* Department Badge (Bottom Center of Image) */}
-                  {person.department && (
-                    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap">
-                      <BadgeAtom
-                        className="bg-gradient-to-r from-red-600 to-yellow-500 text-white shadow-md"
-                        variant="filled"
-                      >
-                        {person.department}
-                      </BadgeAtom>
+                  {person.yearsOfExperience && (
+                    <div className="absolute left-4 top-4 z-10 flex items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-brand-gradient-from shadow-lg backdrop-blur">
+                      <Sparkles aria-hidden="true" className="size-3.5" />
+                      {person.yearsOfExperience}+ yrs
                     </div>
                   )}
                 </div>
+              </div>
 
-                <div className="flex-1 flex flex-col items-center text-center mt-4">
-                  <h3 className="text-2xl font-black tracking-tight mb-1">
-                    <span className="bg-gradient-to-r from-red-600 to-yellow-500 bg-clip-text text-transparent">
-                      {firstName}
-                    </span>{" "}
-                    <span
-                      className={
-                        person.lastNameColor || "text-muted-foreground"
-                      }
+              {person.department && (
+                <span className="absolute -bottom-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white shadow-lg">
+                  {person.department}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Details */}
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={person.name}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 16 }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+              >
+                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-primary">
+                  {person.role}
+                </p>
+                <h3
+                  className={`mt-2 text-3xl font-black leading-tight tracking-tight md:text-5xl ${
+                    isAmharic ? "font-amharicHeading" : ""
+                  }`}
+                >
+                  <span className="bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to bg-clip-text text-transparent">
+                    {firstName}
+                  </span>{" "}
+                  <span className="text-foreground">
+                    {lastName.join(" ")}
+                  </span>
+                </h3>
+
+                {person.superpower && (
+                  <div className="mt-5 inline-flex items-center gap-2 rounded-2xl border border-brand-primary/20 bg-gradient-to-r from-brand-primary/[0.08] to-transparent px-4 py-3">
+                    <Sparkles
+                      aria-hidden="true"
+                      className="size-4 shrink-0 text-brand-primary"
+                    />
+                    <p
+                      className={`text-sm font-semibold italic text-foreground ${
+                        isAmharic ? "font-amharicBody" : ""
+                      }`}
                     >
-                      {lastName.join(" ")}
-                    </span>
-                  </h3>
+                      “{person.superpower}”
+                    </p>
+                  </div>
+                )}
 
-                  <p className="text-brand-primary font-bold text-sm uppercase tracking-wider mb-4">
-                    {person.role}
-                  </p>
+                <p
+                  className={`mt-5 text-base leading-relaxed text-muted-foreground md:text-lg ${
+                    isAmharic ? "font-amharicBody text-lg" : ""
+                  }`}
+                >
+                  {person.bio}
+                </p>
 
-                  {person.superpower && (
-                    <div className="mb-4 px-4 py-2 bg-white/5 rounded-xl border border-white/5 w-full">
-                      <p className="text-xs font-serif italic text-muted-foreground">
-                        "{person.superpower}"
-                      </p>
-                    </div>
-                  )}
-
-                  <p
-                    className={`text-muted-foreground text-sm leading-relaxed mb-6 line-clamp-4 ${isAmharic ? "font-amharicBody" : ""}`}
-                  >
-                    {person.bio}
-                  </p>
-
-                  {/* Divider */}
-                  <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-6" />
-
-                  {/* Social Links */}
-                  <div className="flex gap-3 justify-center mt-auto">
+                {(person.socialLinks?.linkedin ||
+                  person.socialLinks?.twitter ||
+                  person.socialLinks?.github) && (
+                  <div className="mt-6 flex gap-3">
                     {person.socialLinks?.linkedin && (
                       <SocialIcon
                         href={person.socialLinks.linkedin}
@@ -195,8 +230,73 @@ export default function TeamSection({
                       />
                     )}
                   </div>
-                </div>
-              </motion.article>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Member switcher */}
+        <div
+          aria-label="Choose a team member"
+          className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-3 md:mt-16 md:grid-cols-4"
+          role="tablist"
+        >
+          {members.map((member, index) => {
+            const isActive = index === safeIndex;
+            const memberFirstName = member.name.split(" ")[0];
+
+            return (
+              <button
+                key={member.name}
+                aria-selected={isActive}
+                className={`group relative flex items-center gap-3 overflow-hidden rounded-2xl border p-3 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${
+                  isActive
+                    ? "border-brand-primary/50 bg-gradient-to-r from-brand-primary/[0.09] to-transparent"
+                    : "border-foreground/10 hover:border-foreground/25"
+                }`}
+                role="tab"
+                type="button"
+                onClick={() => setActiveIndex(index)}
+              >
+                {member.imageUrl ? (
+                  <span className="relative size-11 shrink-0 overflow-hidden rounded-full ring-2 ring-background-light dark:ring-background-dark">
+                    <Image
+                      fill
+                      alt={member.imageAlt || member.name}
+                      className="object-cover"
+                      sizes="44px"
+                      src={member.imageUrl}
+                    />
+                  </span>
+                ) : (
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-gradient-from to-brand-gradient-to text-xs font-bold text-white">
+                    {getInitials(member.name)}
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span
+                    className={`block truncate text-sm font-bold ${
+                      isActive ? "text-foreground" : "text-foreground/80"
+                    }`}
+                  >
+                    {memberFirstName}
+                  </span>
+                  <span
+                    className={`block truncate text-xs text-muted-foreground ${
+                      isAmharic ? "font-amharicBody" : ""
+                    }`}
+                  >
+                    {member.role}
+                  </span>
+                </span>
+                {isActive && (
+                  <motion.span
+                    className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to"
+                    layoutId="about-team-active"
+                  />
+                )}
+              </button>
             );
           })}
         </div>

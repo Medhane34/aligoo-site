@@ -8,7 +8,6 @@ const config = {
     '/telegram', '/telegram/*', '/*/telegram/*',
     '/test', '/test/*', '/*/test/*',
     '/maintenance', '/maintenance/*', '/*/maintenance/*',
-    '/strategy-session', '/strategy-session/*', '/*/strategy-session/*',
     '/services-back', '/services-back/*', '/*/services-back/*',
     '/'
   ],
@@ -33,6 +32,7 @@ const config = {
       result.push(await config.transform(config, `/${lang}/works`));
       result.push(await config.transform(config, `/${lang}/about`));
       result.push(await config.transform(config, `/${lang}/contact`));
+      result.push(await config.transform(config, `/${lang}/strategy-session`));
 
       // Services
       for (const service of services) {

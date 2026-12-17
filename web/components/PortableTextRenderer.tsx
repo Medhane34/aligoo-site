@@ -2,7 +2,7 @@
 "use client";
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { PortableText, PortableTextComponents } from "@portabletext/react";
 import imageUrlBuilder from "@sanity/image-url";
 import YouTube from "react-youtube";
@@ -27,7 +27,15 @@ const getYouTubeId = (urlOrId: string): string | null => {
   return match ? match[1] : null;
 };
 
-const components: PortableTextComponents = {
+function createComponents(
+  headingIds?: Record<string, string>,
+): PortableTextComponents {
+  // Prefer the id built by buildToc so the TOC link always resolves.
+  const headingId = (value: any) =>
+    (value?._key ? headingIds?.[value._key] : undefined) ??
+    getHeadingId(value);
+
+  return {
   types: {
     youtubeVideo: ({ value }) => {
       const videoId = getYouTubeId(value?.url || "");
@@ -103,7 +111,7 @@ const components: PortableTextComponents = {
     h1: ({ children, value }) => (
       <h1
         className="text-heading text-3xl font-bold my-6 scroll-mt-28"
-        id={getHeadingId(value)}
+        id={headingId(value)}
       >
         {children}
       </h1>
@@ -111,7 +119,7 @@ const components: PortableTextComponents = {
     h2: ({ children, value }) => (
       <h2
         className="text-heading text-2xl font-semibold my-5 scroll-mt-28"
-        id={getHeadingId(value)}
+        id={headingId(value)}
       >
         {children}
       </h2>
@@ -119,7 +127,7 @@ const components: PortableTextComponents = {
     h3: ({ children, value }) => (
       <h3
         className="text-heading text-xl font-semibold my-4 scroll-mt-28"
-        id={getHeadingId(value)}
+        id={headingId(value)}
       >
         {children}
       </h3>
@@ -127,7 +135,7 @@ const components: PortableTextComponents = {
     h4: ({ children, value }) => (
       <h4
         className="text-heading text-lg font-semibold my-3 scroll-mt-28"
-        id={getHeadingId(value)}
+        id={headingId(value)}
       >
         {children}
       </h4>
@@ -135,7 +143,7 @@ const components: PortableTextComponents = {
     h5: ({ children, value }) => (
       <h5
         className="text-heading text-base font-semibold my-2 scroll-mt-28"
-        id={getHeadingId(value)}
+        id={headingId(value)}
       >
         {children}
       </h5>
@@ -143,7 +151,7 @@ const components: PortableTextComponents = {
     h6: ({ children, value }) => (
       <h6
         className="text-heading text-sm font-semibold my-2 scroll-mt-28"
-        id={getHeadingId(value)}
+        id={headingId(value)}
       >
         {children}
       </h6>
@@ -172,15 +180,20 @@ const components: PortableTextComponents = {
       </a>
     ),
   },
-};
+  };
+}
 
 type PortableTextRendererProps = {
   value: any;
+  headingIds?: Record<string, string>;
 };
 
 const PortableTextRenderer: React.FC<PortableTextRendererProps> = ({
   value,
+  headingIds,
 }) => {
+  const components = useMemo(() => createComponents(headingIds), [headingIds]);
+
   return <PortableText components={components} value={value} />;
 };
 

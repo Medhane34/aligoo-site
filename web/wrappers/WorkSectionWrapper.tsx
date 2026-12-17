@@ -1,41 +1,20 @@
-import {
-  fetchCaseStudies,
-  fetchTotalCaseStudiesCount,
-} from "@/lib/CaseStudies";
+import { fetchCaseStudies } from "@/lib/CaseStudies";
 import WorkSection from "@/app/[lang]/works/WorkSection";
 
-type CaseStudy = {
-  _id: string;
-  title: string;
-  imageUrl: string;
-  service: string;
-  hasImage: boolean;
-  hasService: boolean;
-  slug: string;
-};
-
-// No longer needed to pass initial casestudyPosts if WorkSection manages its own data fetching based on pagination
-// interface WorkSectionProps {
-//   casestudyPosts: CaseStudy[];
-// }
+// Fetch all case studies on the server so the client can filter by service
+// and paginate without calling Sanity from the browser.
+const ALL_CASE_STUDIES_LIMIT = 100;
 
 export default async function WorkSectionWrapper() {
-  const POSTS_PER_PAGE = 6; // Define this here, or as an environment variable
+  const POSTS_PER_PAGE = 6;
 
-  // Fetch initial data for the first page and total count on the server
-  const initialCaseStudies = await fetchCaseStudies(POSTS_PER_PAGE, 0);
-  const totalPosts = await fetchTotalCaseStudiesCount();
+  const caseStudies = await fetchCaseStudies(ALL_CASE_STUDIES_LIMIT, 0);
 
-  if (initialCaseStudies.length === 0 && totalPosts === 0) {
+  if (caseStudies.length === 0) {
     return <div className="text-center py-8">No case studies available.</div>;
   }
 
-  // Pass initial data and total count to the client component
   return (
-    <WorkSection
-      initialCaseStudies={initialCaseStudies}
-      postsPerPage={POSTS_PER_PAGE}
-      totalPosts={totalPosts}
-    />
+    <WorkSection caseStudies={caseStudies} postsPerPage={POSTS_PER_PAGE} />
   );
 }

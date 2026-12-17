@@ -27,6 +27,7 @@ export const services = (S: StructureBuilder) =>
                     "whoThisIsForSection",
                     "ourProcessSection",
                     "faqSection",
+                    "serviceFitCheck",
                     "ctaSection"
                   ] && page == "facebook-ads"`
                 )
@@ -48,6 +49,7 @@ export const services = (S: StructureBuilder) =>
                     "whoThisIsForSection",
                     "ourProcessSection",
                     "faqSection",
+                    "serviceFitCheck",
                     "ctaSection"
                   ] && page == "web-design"`
                 )
@@ -67,6 +69,7 @@ export const services = (S: StructureBuilder) =>
                     "whoThisIsForSection",
                     "ourProcessSection",
                     "faqSection",
+                    "serviceFitCheck",
                     "ctaSection"
                   ] && page == "digital-marketing"`
                 )
@@ -86,6 +89,7 @@ export const services = (S: StructureBuilder) =>
                     "whoThisIsForSection",
                     "ourProcessSection",
                     "faqSection",
+                    "serviceFitCheck",
                     "ctaSection"
                   ] && page == "seo"`
                 )
@@ -105,6 +109,7 @@ export const services = (S: StructureBuilder) =>
                     "whoThisIsForSection",
                     "ourProcessSection",
                     "faqSection",
+                    "serviceFitCheck",
                     "ctaSection"
                   ] && page == "content-writing"`
                 )
@@ -124,6 +129,7 @@ export const services = (S: StructureBuilder) =>
                     "whoThisIsForSection",
                     "ourProcessSection",
                     "faqSection",
+                    "serviceFitCheck",
                     "ctaSection"
                   ] && page == "graphic-design"`
                 )
@@ -143,6 +149,7 @@ export const services = (S: StructureBuilder) =>
                     "whoThisIsForSection",
                     "ourProcessSection",
                     "faqSection",
+                    "serviceFitCheck",
                     "ctaSection"
                   ] && page == "tiktok-ads"`
                 )
@@ -162,6 +169,7 @@ export const services = (S: StructureBuilder) =>
                     "whoThisIsForSection",
                     "ourProcessSection",
                     "faqSection",
+                    "serviceFitCheck",
                     "ctaSection"
                   ] && page == "funnel-mapping"`
                 )

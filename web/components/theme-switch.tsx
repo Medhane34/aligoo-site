@@ -1,36 +1,47 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { SunIcon, MoonIcon } from "@heroicons/react/24/solid";
 
+import { navCopy } from "@/lib/navigation";
+
 export default function ThemeSwitch() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const pathname = usePathname() || "/";
+  const lang: "en" | "am" = pathname.startsWith("/am") ? "am" : "en";
   const [mounted, setMounted] = useState(false);
 
-  // Fix: ensure hydration is complete
   useEffect(() => {
     setMounted(true);
   }, []);
 
   if (!mounted) {
     return (
-      <div className="h-6 w-6 rounded-full bg-gray-300 dark:bg-gray-700 animate-pulse" />
+      <span
+        aria-hidden="true"
+        className="inline-flex size-9 animate-pulse rounded-full bg-foreground/10"
+      />
     );
   }
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
+  const copy = navCopy[lang];
+  const label = isDark ? copy.themeToLight : copy.themeToDark;
 
   return (
     <button
-      aria-label="Toggle Theme"
-      className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 transition"
+      aria-label={label}
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-foreground/10 bg-foreground/5 text-foreground transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+      title={label}
+      type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
       {isDark ? (
-        <SunIcon className="h-5 w-5 text-yellow-400" />
+        <SunIcon className="h-[18px] w-[18px] text-yellow-400" />
       ) : (
-        <MoonIcon className="h-5 w-5 text-gray-900" />
+        <MoonIcon className="h-[18px] w-[18px] text-foreground" />
       )}
     </button>
   );

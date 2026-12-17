@@ -12,10 +12,14 @@ export default async function FeaturedCaseStudyWrapper({
 
   return (
     <FeaturedCaseStudy
+      accentText={lang === "am" ? data.accent_am : data.accent_en}
+      clientName={data.clientName}
       excerpt={lang === "am" ? data.excerpt_am : data.excerpt_en}
       imageAlt={data.imageAlt}
       imageUrl={data.imageUrl}
+      serviceName={data.serviceName}
       slug={data.slug}
+      stats={data.stats}
       title={lang === "am" ? data.title_am : data.title_en}
     />
   );

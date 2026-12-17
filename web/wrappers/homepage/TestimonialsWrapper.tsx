@@ -14,6 +14,7 @@ export default async function TestimonialsWrapper({
   return (
     <TestimonialsSectionScroll
       heading={data.heading}
+      lang={lang}
       subheading={data.subheading}
       testimonials={data.testimonials}
     />

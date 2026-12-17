@@ -3,7 +3,7 @@
 
 // Fetch up to 6 case studies, sorted by creation date
 export const caseStudiesQuery = (start: number, end: number) => `
-  *[_type == "caseStudy"] | order(_createdAt desc)[${start}...${end}] {
+  *[_type == "caseStudy"] | order(coalesce(publishedAt, _createdAt) desc)[${start}...${end}] {
     _id,
     title,
     excerpt,
@@ -48,31 +48,37 @@ export const SECTION_HEADING_BLOCK_QUERY = `
 
 // query to fetch fb casestudy for the service page.
 export const fbCaseStudyQuery = `
-*[_type == "caseStudy" && service->title == "Facebook-Ad"]
+*[_type == "caseStudy" && service->title == "Facebook-Ad"] | order(coalesce(publishedAt, _createdAt) desc)
 {
   _id,
   title,
   industry,
+  excerpt,
+  goalsSummary,
+  challengeSummary,
   "imageUrl": mainImage.asset->url,
   "service": service->title, // Keep this for projecting the service title
   "slug": slug.current
-}[0...3]
+}
 `;
 
 export const wbCaseStudyQuery = `
-*[_type == "caseStudy" && service->title match "Web-Design"]
+*[_type == "caseStudy" && service->title match "Web-Design"] | order(coalesce(publishedAt, _createdAt) desc)
 {
   _id,
   title,
   industry,
+  excerpt,
+  goalsSummary,
+  challengeSummary,
   "imageUrl": mainImage.asset->url,
   "service": service->title, // Keep this for projecting the service title
   "slug": slug.current
-}[0...3]
+}
 `;
 
 export const HomeCaseStudyQuery = `
-  *[_type == "caseStudy"] | order(_createdAt desc)[0...5] {
+  *[_type == "caseStudy"] | order(coalesce(publishedAt, _createdAt) desc)[0...5] {
     _id,
     title,
    goalsSummary,

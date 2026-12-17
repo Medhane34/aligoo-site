@@ -37,7 +37,7 @@ function mapToCaseStudy(post: any): CaseStudy {
     challengeSummary: String(post.challengeSummary ?? ""),
     industry: String(post.industry ?? ""),
     imageUrl: String(post.imageUrl ?? ""),
-    service: String(post.service ?? ""),
+    service: String(post.service ?? "").trim(),
     hasImage: Boolean(post.hasImage),
     hasService: Boolean(post.hasService),
     slug: String(post.slug ?? ""),

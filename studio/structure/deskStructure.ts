@@ -43,6 +43,16 @@ export default (S: StructureBuilder) =>
             .title('Web Care Page')
         ),
 
+      S.listItem()
+        .title('Strategy Session Page')
+        .id('strategy-session-page')
+        .child(
+          S.document()
+            .schemaType('strategySession')
+            .documentId('strategySession')
+            .title('Strategy Session Page')
+        ),
+
       shared(S),
       S.divider(),
 

@@ -17,6 +17,7 @@ export default async function HeroFunnelWrapper({
 
   return (
     <HeroSection
+      lang={lang}
       badgeText={lang === "am" ? data.badgeText_am : data.badgeText_en}
       headlineText1={
         lang === "am" ? data.headlineText1_am : data.headlineText1_en

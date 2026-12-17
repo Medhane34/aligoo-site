@@ -6,7 +6,7 @@ import { ChevronDown, AlertCircle, Check } from "lucide-react";
 import { tv, type VariantProps } from "tailwind-variants";
 
 const selectTriggerStyles = tv({
-  base: "w-full relative bg-white/5 border border-white/10 text-left text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all cursor-pointer flex items-center justify-between",
+  base: "w-full relative bg-foreground/[0.04] border border-foreground/15 text-left text-foreground rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all cursor-pointer flex items-center justify-between dark:bg-white/5 dark:border-white/10 dark:text-white",
   variants: {
     size: {
       sm: "px-3 py-2 text-sm",
@@ -15,10 +15,11 @@ const selectTriggerStyles = tv({
     },
     hasError: {
       true: "border-red-500 bg-red-500/5 hover:bg-red-500/10",
-      false: "hover:bg-white/10 hover:border-white/20",
+      false:
+        "hover:bg-foreground/[0.06] hover:border-foreground/25 dark:hover:bg-white/10 dark:hover:border-white/20",
     },
     isOpen: {
-      true: "ring-2 ring-brand-primary/50 border-brand-primary/50 bg-white/10",
+      true: "ring-2 ring-brand-primary/50 border-brand-primary/50 bg-foreground/[0.06] dark:bg-white/10",
       false: "",
     },
   },
@@ -94,7 +95,7 @@ export default function SelectAtom({
       className={`flex flex-col gap-1.5 w-full relative ${containerClassName || ""}`}
     >
       {label && (
-        <label className="text-sm font-medium text-white/80 ml-1">
+        <label className="text-sm font-medium text-foreground/80 dark:text-white/80 ml-1">
           {label}
         </label>
       )}
@@ -117,12 +118,12 @@ export default function SelectAtom({
               {selectedOption.displayLabel || selectedOption.label}
             </span>
           ) : (
-            <span className="text-white/30 truncate">{placeholder}</span>
+            <span className="text-muted-foreground dark:text-white/30 truncate">{placeholder}</span>
           )}
         </div>
 
         <ChevronDown
-          className={`absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+          className={`absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground dark:text-white/50 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -130,7 +131,7 @@ export default function SelectAtom({
         {isOpen && (
           <motion.div
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="absolute top-[105%] left-0 w-full z-50 p-1 bg-[#1A1A1A] border border-white/10 rounded-xl shadow-2xl backdrop-blur-xl max-h-60 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent"
+            className="absolute top-[105%] left-0 w-full z-50 p-1 bg-background-light dark:bg-[#1A1A1A] border border-foreground/10 dark:border-white/10 rounded-xl shadow-2xl backdrop-blur-xl max-h-60 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-foreground/10 dark:scrollbar-thumb-white/10 scrollbar-track-transparent"
             exit={{ opacity: 0, y: 5, scale: 0.98 }}
             initial={{ opacity: 0, y: 5, scale: 0.98 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
@@ -147,7 +148,7 @@ export default function SelectAtom({
                                             ${
                                               isSelected
                                                 ? "bg-brand-primary/10 text-brand-primary"
-                                                : "text-white/80 hover:bg-white/10 hover:text-white"
+                                                : "text-foreground/80 hover:bg-foreground/10 hover:text-foreground dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
                                             }
                                         `}
                     type="button"
@@ -164,7 +165,7 @@ export default function SelectAtom({
                 );
               })}
               {options.length === 0 && (
-                <div className="px-3 py-2.5 text-sm text-white/30 text-center">
+                <div className="px-3 py-2.5 text-sm text-muted-foreground dark:text-white/30 text-center">
                   No options
                 </div>
               )}
@@ -177,7 +178,7 @@ export default function SelectAtom({
         {error && (
           <motion.div
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-1.5 text-red-400 text-xs ml-1 absolute -bottom-6 left-0"
+            className="flex items-center gap-1.5 text-red-500 dark:text-red-400 text-xs ml-1"
             exit={{ opacity: 0, y: -5 }}
             initial={{ opacity: 0, y: -5 }}
           >

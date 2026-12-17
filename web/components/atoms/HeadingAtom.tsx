@@ -4,13 +4,13 @@ import React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 
 const heading = tv({
-  base: "font-black tracking-tight text-text-light dark:text-white leading-tight",
+  base: "font-black tracking-tight leading-tight",
   variants: {
     variant: {
-      default: "text-text-light dark:text-text-dark",
-      split: "text-text-light dark:text-text-dark", // Base text adapts to theme; highlight span uses gradient
+      default: "text-foreground",
+      split: "text-foreground", // Base text adapts to theme; highlight span uses gradient
       gradient:
-        "bg-gradient-to-r from-brand-primary via-orange-500 to-yellow-500 bg-clip-text text-transparent",
+        "bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to bg-clip-text text-transparent",
     },
     size: {
       sm: "text-2xl md:text-3xl",
@@ -56,7 +56,7 @@ export default function HeadingAtom({
         className={heading({ variant: "default", size, align, className })}
       >
         {title} <br className="hidden md:block" />
-        <span className="bg-gradient-to-r from-[#FF595E] to-orange-500 bg-clip-text text-transparent">
+        <span className="bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to bg-clip-text text-transparent">
           {highlight}
         </span>
       </Component>

@@ -22,7 +22,30 @@ type Props = {
   heading: string;
   subheading: string;
   testimonials: Testimonial[];
+  lang?: "en" | "am";
 };
+
+const labels = {
+  en: {
+    badge: "Testimonials",
+    reviews: "See all reviews",
+    rating: "4.9 out of 5",
+  },
+  am: {
+    badge: "የደንበኞች አስተያየት",
+    reviews: "ሁሉንም ግምገማዎች ይመልከቱ",
+    rating: "ከ5 4.9",
+  },
+};
+
+function getInitials(name: string): string {
+  return (name || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
 
 const TestimonialCard = ({
   img,
@@ -36,8 +59,12 @@ const TestimonialCard = ({
   body: any[];
 }) => {
   return (
-    <div className="relative w-full max-w-xs overflow-hidden rounded-3xl border border-gray-200 bg-background-light/50 p-10 shadow-[0px_2px_0px_0px_rgba(0,0,0,0.05)_inset] dark:border-white/10 dark:bg-gradient-to-b dark:from-white/5 dark:to-white/[0.02] dark:shadow-[0px_2px_0px_0px_rgba(255,255,255,0.1)_inset]">
-      <div className="absolute -top-5 -left-5 -z-10 h-40 w-40 rounded-full bg-gradient-to-b from-[#FF595E]/10 to-transparent blur-md" />
+    <div className="group/card relative w-full max-w-xs overflow-hidden rounded-3xl border border-gray-200 bg-background-light/50 p-10 shadow-[0px_2px_0px_0px_rgba(0,0,0,0.05)_inset] transition-all duration-300 hover:-translate-y-1 hover:border-brand-primary/40 hover:shadow-[0_20px_50px_-24px_rgba(255,89,94,0.45)] dark:border-white/10 dark:bg-gradient-to-b dark:from-white/5 dark:to-white/[0.02] dark:shadow-[0px_2px_0px_0px_rgba(255,255,255,0.1)_inset]">
+      <div className="absolute -top-5 -left-5 -z-10 h-40 w-40 rounded-full bg-gradient-to-b from-brand-gradient-from/10 to-transparent blur-md" />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-8 top-0 h-[2px] rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
+      />
 
       <div className="text-foreground/90 leading-relaxed">
         {body?.map((block: any) => (
@@ -57,7 +84,9 @@ const TestimonialCard = ({
             width={40}
           />
         ) : (
-          <div className="h-10 w-10 rounded-full bg-gray-300 border-2 border-dashed" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-gradient-from to-brand-gradient-to text-xs font-bold text-white">
+            {getInitials(name) || "★"}
+          </div>
         )}
         <div className="flex flex-col">
           <div className="leading-5 font-medium tracking-tight text-foreground">
@@ -76,8 +105,11 @@ export default function TestimonialsSectionScroll({
   heading,
   subheading,
   testimonials,
+  lang = "en",
 }: Props) {
   if (!testimonials?.length) return null;
+
+  const text = labels[lang] ?? labels.en;
 
   const firstColumn = testimonials.slice(0, 3);
   const secondColumn = testimonials.slice(3, 6);
@@ -88,13 +120,12 @@ export default function TestimonialsSectionScroll({
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-[540px] text-center">
           <BadgeAtom
-
-            color="red"
+            align="center"
+            color="gradient"
             icon={<Clock className="w-4 h-4" />}
             variant="filled"
-            align="center"
           >
-            Testimonials
+            {text.badge}
           </BadgeAtom>
           <HeadingAtom
             align="center"
@@ -152,16 +183,22 @@ export default function TestimonialsSectionScroll({
         </div>
 
         <div className="flex flex-col items-center gap-1 pb-1">
-          <Link href="https://www.google.com/search?q=aligoo&sourceid=chrome&ie=UTF-8#mpd=~10252779069624549640/customers/reviews">
+          <Link
+            href="https://www.google.com/search?q=aligoo&sourceid=chrome&ie=UTF-8#mpd=~10252779069624549640/customers/reviews"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
             <GlowOutlineButton
               className="p-2"
               icon={<Zap className="h-5 w-5" />}
               size="md"
             >
-              See all reviews
+              {text.reviews}
             </GlowOutlineButton>
           </Link>
-          <div className="text-sm font-medium text-gray-500">4.9 out of 9</div>
+          <div className="text-sm font-medium text-muted-foreground">
+            {text.rating}
+          </div>
         </div>
       </div>
     </section>

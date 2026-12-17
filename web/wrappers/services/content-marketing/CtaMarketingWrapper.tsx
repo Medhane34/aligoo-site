@@ -16,6 +16,7 @@ export default async function CtaMarketingWrapper({
 
   return (
     <CTABottomSection
+      lang={lang}
       heading={lang === "am" ? data.heading_am : data.heading_en}
       primaryButtonText={lang === "am" ? data.primaryButtonText_am : data.primaryButtonText_en}
       primaryButtonUrl={data.primaryButtonUrl}

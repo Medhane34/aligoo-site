@@ -14,10 +14,18 @@ import processSection from "./homepage/processSection";
 import whyUsSection from "./homepage/whyUsSection";
 import aboutIntroSection from "./about/aboutIntroSection";
 import aboutOurWaySection from "./about/aboutOurWaySection";
+import aboutJourneySection from "./about/aboutJourneySection";
+import aboutClosingCta from "./about/aboutClosingCta";
 import valuesSection from "./about/valuesSection";
 import featuredCaseStudy from "./works/featuredCaseStudy";
 import industriesSection from "./works/industriesSection";
+import worksTestimonials from "./works/worksTestimonials";
+import worksResultsBand from "./works/resultsBand";
+import worksServicesBridge from "./works/servicesBridge";
+import worksProcessSection from "./works/workProcess";
+import worksClosingCta from "./works/closingCta";
 import contactSection from "./contact/contactSection";
+import strategySession from "./strategySession";
 import whyServiceWorksSection from "./shared/whyServiceWorksSection";
 import facebookAdProcessSection from "./services/facebook-ad/facebookAdProcessSection";
 import whoThisIsForSection from "./shared/whoThisIsForSection";
@@ -27,6 +35,7 @@ import ourProcessSection from "./shared/ourProcessSection";
 import ctaSection from "./shared/ctaSection";
 import heroSection from "./shared/heroSection";
 import whyServiceWorksFeatures from "./shared/whyServiceWorksFeatures";
+import serviceFitCheck from "./shared/serviceFitCheck";
 import youtubeVideo from "./blocks/youtubeVideo";
 import category from "./category";
 import testimonial from "./homepage/testimonial";
@@ -52,10 +61,10 @@ export const schemaTypes = [blockContent, tip, serviceType, caseStudyType, markd
    // home page 
    , aboutUsSection, statsSection, serviceSection, processSection, whyUsSection, testimonial,
    //about page
-   aboutIntroSection, aboutOurWaySection, valuesSection, teamSection, meaningSection, ourWaySection
+   aboutIntroSection, aboutOurWaySection, valuesSection, teamSection, meaningSection, ourWaySection, aboutJourneySection, aboutClosingCta
    // works page 
-   , featuredCaseStudy, industriesSection,
-   contactSection, whyServiceWorksSection, facebookAdProcessSection, whoThisIsForSection
+   , featuredCaseStudy, industriesSection, worksTestimonials, worksResultsBand, worksServicesBridge, worksProcessSection, worksClosingCta,
+   contactSection, strategySession, whyServiceWorksSection, facebookAdProcessSection, whoThisIsForSection, serviceFitCheck
    //shared types 
    , heroSection, heading4dynamic, faqSection, ourProcessSection, ctaSection, postType, category, whyServiceWorksFeatures, author,
    // Proposal 
