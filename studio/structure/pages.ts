@@ -98,6 +98,16 @@ export const pages = (S: StructureBuilder) =>
                 .title('Contact Page Sections')
                 .filter(`_type in ["contactSection"]`)
             ),
+
+          S.listItem()
+            .title('Strategy Session Page')
+            .id('strategy-session-page')
+            .child(
+              S.document()
+                .schemaType('strategySession')
+                .documentId('strategySession')
+                .title('Strategy Session Page')
+            ),
           S.divider(),
 
           S.listItem()

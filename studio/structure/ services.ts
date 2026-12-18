@@ -175,6 +175,17 @@ export const services = (S: StructureBuilder) =>
                 )
             ),
 
+          // web care
+          S.listItem()
+            .title('Web Care')
+            .icon(StarIcon)
+            .child(
+              S.document()
+                .schemaType('webCarePage')
+                .documentId('webCarePage')
+                .title('Web Care Page')
+            ),
+
 
         ])
     )

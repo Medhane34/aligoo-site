@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
-import HeadingAtom from "@/components/atoms/HeadingAtom";
+import { AccentText, SectionHeading } from "@/components/ui/typography";
 
 export function Reveal({
   children,
@@ -25,7 +25,7 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 20 }}
       transition={{ duration: 0.5, ease: "easeOut", delay }}
       viewport={{ once, amount: 0.2 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -37,9 +37,9 @@ export function Reveal({
 
 /**
  * Splits a heading on its last space, so the last word gets the brand gradient.
- * The line break before the accent word only shows on md and up.
+ * This matches the heading pattern used on the other service pages.
  */
-function splitHeading(heading: string) {
+export function splitHeading(heading: string) {
   const clean = heading.trim();
   const at = clean.lastIndexOf(" ");
 
@@ -48,92 +48,71 @@ function splitHeading(heading: string) {
   return { lead: clean.slice(0, at), accent: clean.slice(at + 1) };
 }
 
-export function AccentHeading({
-  heading,
-  size = "md",
-  align = "left",
-  className = "",
-}: {
-  heading: string;
-  size?: "sm" | "md" | "lg" | "xl" | "2xl";
-  align?: "left" | "center" | "right";
-  className?: string;
-}) {
-  const { lead, accent } = splitHeading(heading);
-
-  if (!lead) {
-    return (
-      <HeadingAtom
-        align={align}
-        className={className}
-        size={size}
-        title={accent}
-        variant="gradient"
-      />
-    );
-  }
-
-  return (
-    <HeadingAtom
-      align={align}
-      className={className}
-      highlight={accent}
-      size={size}
-      title={lead}
-      variant="split"
-    />
-  );
-}
-
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-brand-primary">
-      <span aria-hidden className="h-px w-6 bg-brand-primary/60" />
-      {children}
-    </p>
-  );
-}
-
-export function SectionHead({
+/**
+ * Shared service-page section heading: eyebrow pill, uppercase lead heading,
+ * gradient accent line, and optional intro copy.
+ */
+export function ServiceSectionHead({
   eyebrow,
   heading,
   intro,
   align = "left",
+  tone = "default",
+  isAmharic = false,
   className = "",
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   heading: string;
   intro?: string;
   align?: "left" | "center";
+  tone?: "default" | "dark";
+  isAmharic?: boolean;
   className?: string;
 }) {
+  const { lead, accent } = splitHeading(heading);
+
   return (
     <div
       className={`${align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"} ${className}`}
     >
-      <div
-        className={
-          align === "center"
-            ? "flex flex-col items-center [&>p]:justify-center"
-            : ""
-        }
+      {eyebrow && (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-primary/25 bg-brand-primary/[0.07] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-primary">
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to"
+          />
+          {eyebrow}
+        </span>
+      )}
+      <SectionHeading
+        className={`mt-4 text-heading uppercase ${
+          tone === "dark" ? "text-white" : ""
+        } ${isAmharic ? "font-amharicHeading" : ""}`}
       >
-        <Eyebrow>{eyebrow}</Eyebrow>
-      </div>
-      <AccentHeading align={align} heading={heading} size="md" />
+        {lead || accent}
+      </SectionHeading>
+      {lead && accent ? (
+        <div className="pb-1 pt-2">
+          <AccentText
+            className={`normal-case ${
+              isAmharic ? "font-amharicBody text-xl md:text-2xl" : ""
+            }`}
+          >
+            {accent}
+          </AccentText>
+        </div>
+      ) : null}
       {intro ? (
-        <p className="mt-4 text-base leading-relaxed text-neutral-600 dark:text-neutral-300 md:text-lg">
+        <p
+          className={`mt-4 text-base leading-relaxed md:text-lg ${
+            tone === "dark"
+              ? "text-neutral-300"
+              : "text-muted-foreground"
+          } ${isAmharic ? "font-amharicBody" : ""}`}
+        >
           {intro}
         </p>
       ) : null}
     </div>
-  );
-}
-
-export function DraftBadge({ label }: { label: string }) {
-  return (
-    <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-      {label}
-    </span>
   );
 }

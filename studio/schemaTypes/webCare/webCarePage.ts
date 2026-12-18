@@ -99,8 +99,6 @@ export const webCareLocale = defineType({
       text("annualLabel", "Annual label"),
       text("annualNote", "Annual note"),
       text("billingNote", "Billing note"),
-      text("draftLabel", "Draft badge label"),
-      paragraph("draftNote", "Draft price note"),
       text("onboardingNote", "Onboarding note"),
       text("perDayPrefix", "Per-day prefix"),
       text("cta", "Plan button"),
@@ -147,7 +145,6 @@ export const webCareLocale = defineType({
         text("title", "Title"),
         text("price", "Price"),
       ]),
-      text("note", "Note"),
     ]),
 
     object("onboarding", "First 30 days", [
@@ -230,7 +227,6 @@ export const webCareLocale = defineType({
         paragraph("note", "Note"),
       ]),
       text("line", "Team line"),
-      text("placeholder", "Placeholder note"),
     ]),
 
     object("guarantee", "Guarantee", [

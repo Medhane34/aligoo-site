@@ -4,8 +4,7 @@
  * Edit this file to change the page. No other file needs to change for copy.
  * Every text field exists in English (en) and Amharic (am).
  *
- * PRICES ARE DRAFT. They are marked "Draft" on the page on purpose.
- * Change `monthly`, `annual`, `onboardingFee` and `priceStatus` after approval.
+ * Prices are final content. Edit `monthly` and `annual` here when they change.
  */
 
 export type Lang = "en" | "am";
@@ -18,9 +17,9 @@ export type Plan = {
   subtitle: string;
   promise: string;
   bestFor: string;
-  /** Draft monthly price in ETB. */
+  /** Monthly price in ETB. */
   monthly: number;
-  /** Draft annual price in ETB (12 months of care). */
+  /** Annual price in ETB (12 months of care). */
   annual: number;
   /** Short "price per day" line. */
   perDay: string;
@@ -69,8 +68,6 @@ export type WebCareContent = {
     annualLabel: string;
     annualNote: string;
     billingNote: string;
-    draftLabel: string;
-    draftNote: string;
     onboardingNote: string;
     perDayPrefix: string;
     cta: string;
@@ -92,7 +89,6 @@ export type WebCareContent = {
     heading: string;
     intro: string;
     items: { title: string; price: string }[];
-    note: string;
   };
   onboarding: {
     eyebrow: string;
@@ -143,7 +139,6 @@ export type WebCareContent = {
     intro: string;
     members: { role: string; note: string }[];
     line: string;
-    placeholder: string;
   };
   guarantee: {
     eyebrow: string;
@@ -286,9 +281,6 @@ export const webCareContent: Record<Lang, WebCareContent> = {
       annualLabel: "Annual",
       annualNote: "Annual plans: pay 10 months, get 12.",
       billingNote: "Prices are in Ethiopian Birr (ETB).",
-      draftLabel: "Draft",
-      draftNote:
-        "Draft price. These amounts are a proposal and are not final. Confirm them before this page goes live.",
       onboardingNote: "One-time onboarding: 2,500 ETB, waived on annual plans.",
       perDayPrefix: "About",
       cta: "Choose this plan",
@@ -454,7 +446,6 @@ export const webCareContent: Record<Lang, WebCareContent> = {
         { title: "Amharic content updates", price: "Included in requests" },
         { title: "E-commerce care", price: "Custom quote" },
       ],
-      note: "Add-on prices are also draft. Confirm before publish.",
     },
     onboarding: {
       eyebrow: "Your first 30 days",
@@ -609,7 +600,6 @@ export const webCareContent: Record<Lang, WebCareContent> = {
         { role: "Your content editor", note: "Makes the text and image changes you request." },
       ],
       line: "You get people, not a ticket number.",
-      placeholder: "Names and photos go here before publish.",
     },
     guarantee: {
       eyebrow: "Our promise",
@@ -770,8 +760,6 @@ export const webCareContent: Record<Lang, WebCareContent> = {
       annualLabel: "ዓመታዊ",
       annualNote: "ዓመታዊ እቅድ፡ 10 ወር ይክፈሉ፣ 12 ወር ያገኛሉ።",
       billingNote: "ዋጋዎች በኢትዮጵያ ብር (ETB) ናቸው።",
-      draftLabel: "ረቂቅ",
-      draftNote: "ረቂቅ ዋጋ። እነዚህ መጠኖች ሀሳብ ናቸው፣ የመጨረሻ አይደሉም። ገጹ ከመውጣቱ በፊት ያረጋግጡ።",
       onboardingNote: "የአንድ ጊዜ ጅምር፡ 2,500 ብር፤ በዓመታዊ እቅድ ነፃ።",
       perDayPrefix: "በቀን በግምት",
       cta: "ይህን እቅድ ይምረጡ",
@@ -935,7 +923,6 @@ export const webCareContent: Record<Lang, WebCareContent> = {
         { title: "የአማርኛ ይዘት ለውጦች", price: "በጥያቄዎች ውስጥ" },
         { title: "የኢኮሜርስ እንክብካቤ", price: "ልዩ ዋጋ" },
       ],
-      note: "የተጨማሪ አገልግሎቶች ዋጋም ረቂቅ ነው። ከመውጣቱ በፊት ያረጋግጡ።",
     },
     onboarding: {
       eyebrow: "የመጀመሪያዎቹ 30 ቀናት",
@@ -1088,7 +1075,6 @@ export const webCareContent: Record<Lang, WebCareContent> = {
         { role: "የይዘት አርታኢዎ", note: "የሚጠይቁትን የጽሑፍና ምስል ለውጥ ያደርጋል።" },
       ],
       line: "ሰዎችን ያገኛሉ፣ የቲኬት ቁጥር አይደለም።",
-      placeholder: "ስሞችና ፎቶዎች ከመውጣቱ በፊት እዚህ ይጨመራሉ።",
     },
     guarantee: {
       eyebrow: "ቃላችን",
@@ -1150,5 +1136,3 @@ export const webCareContent: Record<Lang, WebCareContent> = {
     },
   },
 };
-
-export const priceStatus = "draft" as const;
