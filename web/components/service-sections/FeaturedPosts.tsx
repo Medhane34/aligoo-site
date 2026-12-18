@@ -140,8 +140,8 @@ export default function FeaturedPostsSection({
                   className="group block h-full aspect-[16/10] focus-visible:outline-none md:aspect-auto"
                   href={
                     post.slug && post.slug !== "#"
-                      ? `/case-study/${post.slug}`
-                      : "/works"
+                      ? `/${lang}/case-study/${post.slug}`
+                      : `/${lang}/works`
                   }
                 >
                   <CardMolecule

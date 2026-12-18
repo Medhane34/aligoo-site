@@ -15,6 +15,8 @@ import {
 import React, { useEffect, useRef, useState } from "react";
 
 import Container from "@/components/ui/Container";
+import { webCaseStudyUi, type WebCaseStudyUi } from "@/content/webCaseStudy";
+import { splitLastWord } from "@/app/case-study/web/shared";
 
 import BrowserFrame from "./BrowserFrame";
 
@@ -22,13 +24,12 @@ type DeviceKey = "desktop" | "tablet" | "mobile";
 
 const DEVICES: {
   key: DeviceKey;
-  label: string;
   width: number;
   icon: typeof Monitor;
 }[] = [
-  { key: "desktop", label: "Desktop", width: 1280, icon: Monitor },
-  { key: "tablet", label: "Tablet", width: 834, icon: Tablet },
-  { key: "mobile", label: "Mobile", width: 390, icon: Smartphone },
+  { key: "desktop", width: 1280, icon: Monitor },
+  { key: "tablet", width: 834, icon: Tablet },
+  { key: "mobile", width: 390, icon: Smartphone },
 ];
 
 /** If the site never reports "load", it most likely blocks embedding. */
@@ -57,6 +58,7 @@ interface LiveSitePreviewProps {
   /** false = screenshot only, never embed the site. */
   useLiveFrame?: boolean;
   heading?: string;
+  copy?: WebCaseStudyUi["preview"];
 }
 
 export default function LiveSitePreview({
@@ -65,8 +67,10 @@ export default function LiveSitePreview({
   posterAlt,
   label,
   useLiveFrame = true,
-  heading = "Explore the live site",
+  heading,
+  copy,
 }: LiveSitePreviewProps) {
+  const t = copy ?? webCaseStudyUi.en.preview;
   const [isActive, setIsActive] = useState(false);
   const [device, setDevice] = useState<DeviceKey>("desktop");
   const [status, setStatus] = useState<FrameStatus>("idle");
@@ -78,6 +82,10 @@ export default function LiveSitePreview({
   const deviceWidth = deviceInfo.width;
   const isDesktop = device === "desktop";
   const host = safeHostname(url);
+  const displayHeading = heading || t.heading;
+
+  const deviceLabel =
+    device === "desktop" ? t.desktop : device === "tablet" ? t.tablet : t.mobile;
 
   // Shrink the tablet/mobile shell so it always fits the column.
   useEffect(() => {
@@ -145,6 +153,8 @@ export default function LiveSitePreview({
           width: deviceWidth,
         };
 
+  const { lead, accent } = splitLastWord(displayHeading);
+
   const body = (
     <div
       className={`relative w-full bg-white dark:bg-gray-950 ${
@@ -156,7 +166,7 @@ export default function LiveSitePreview({
       {/* Screenshot base layer */}
       {posterUrl && (
         <Image
-          alt={posterAlt || "Home page of the live website"}
+          alt={posterAlt || t.homeAlt}
           className="object-cover object-top"
           fill
           priority={false}
@@ -178,7 +188,7 @@ export default function LiveSitePreview({
             loading="lazy"
             onLoad={() => setStatus("ready")}
             src={url}
-            title={`Live preview of ${label || "the client website"}`}
+            title={t.previewOf.replace("{label}", label || host || t.addressFallback)}
           />
         </div>
       )}
@@ -188,7 +198,7 @@ export default function LiveSitePreview({
         <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-gray-900/80 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur">
             <Loader2 aria-hidden="true" className="animate-spin" size={12} />
-            Loading the site
+            {t.loading}
           </span>
         </div>
       )}
@@ -198,17 +208,17 @@ export default function LiveSitePreview({
         <div
           className={`absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 p-6 text-center ${
             posterUrl
-              ? "bg-gradient-to-t from-black/60 via-black/20 to-black/40"
+              ? "bg-gradient-to-t from-black/65 via-black/20 to-black/40"
               : "bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-gray-900 dark:via-gray-950 dark:to-gray-900"
           }`}
         >
           {!posterUrl && (
             <div className="mb-1 flex flex-col items-center gap-1">
               <span className="text-[10px] font-semibold tracking-[0.18em] text-gray-400 uppercase dark:text-gray-500">
-                {deviceInfo.label} preview
+                {deviceLabel}
               </span>
               <span className="text-sm font-semibold text-gray-900 dark:text-white">
-                {host || label || "Client website"}
+                {host || label || t.addressFallback}
               </span>
             </div>
           )}
@@ -217,33 +227,33 @@ export default function LiveSitePreview({
             className={`hidden items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold shadow-xl ring-1 ring-black/10 transition-transform hover:scale-[1.03] sm:inline-flex ${
               posterUrl
                 ? "bg-white text-gray-900"
-                : "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                : "bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to text-white"
             }`}
             onClick={startBrowsing}
             type="button"
           >
             <MousePointerClick aria-hidden="true" size={16} />
-            Browse inside the frame
+            {t.browseInside}
           </button>
           <a
             className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold shadow-xl ring-1 ring-black/10 sm:hidden ${
               posterUrl
                 ? "bg-white text-gray-900"
-                : "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                : "bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to text-white"
             }`}
             href={url}
             rel="noopener noreferrer"
             target="_blank"
           >
-            Open the live site
+            {t.openLiveSite}
             <ArrowUpRight aria-hidden="true" size={16} />
           </a>
           <span
             className={`text-[11px] font-medium tracking-wide ${
-              posterUrl ? "text-white/80" : "text-gray-500 dark:text-gray-400"
+              posterUrl ? "text-white/85" : "text-gray-500 dark:text-gray-400"
             }`}
           >
-            Scroll inside the window to see every section
+            {t.scrollInside}
           </span>
         </div>
       )}
@@ -251,28 +261,23 @@ export default function LiveSitePreview({
       {/* Blocked by the site itself */}
       {canEmbed && status === "blocked" && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-gray-950/85 p-8 text-center text-white">
-          <p className="max-w-sm text-sm font-medium">
-            This website does not allow other sites to show it inside a frame.
-            Open it in a new tab to browse it.
-          </p>
+          <p className="max-w-sm text-sm font-medium">{t.blockedText}</p>
           <a
-            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-gray-900"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to px-4 py-2.5 text-sm font-semibold text-white"
             href={url}
             rel="noopener noreferrer"
             target="_blank"
           >
-            Open in a new tab
+            {t.openInNewTab}
             <ExternalLink aria-hidden="true" size={15} />
           </a>
           <button
             className="inline-flex items-center gap-1.5 text-xs text-white/70 hover:text-white"
-            onClick={() => {
-              setStatus("loading");
-            }}
+            onClick={() => setStatus("loading")}
             type="button"
           >
             <RotateCcw aria-hidden="true" size={12} />
-            Try again
+            {t.tryAgain}
           </button>
         </div>
       )}
@@ -287,7 +292,7 @@ export default function LiveSitePreview({
               rel="noopener noreferrer"
               target="_blank"
             >
-              Visit the live site
+              {t.visit}
               <ArrowUpRight aria-hidden="true" size={15} />
             </a>
           )}
@@ -298,46 +303,54 @@ export default function LiveSitePreview({
 
   return (
     <section
-      className="scroll-mt-24 border-y border-gray-200 bg-gray-50 py-16 sm:py-20 dark:border-white/10 dark:bg-gray-900/40"
+      className="scroll-mt-32 border-y border-brand-primary/10 bg-gradient-to-b from-brand-primary/[0.04] via-transparent to-brand-gradient-to/[0.04] py-16 sm:py-20"
       id="live-preview"
     >
       <Container>
         {/* Header */}
         <div className="mx-auto mb-8 flex max-w-3xl flex-col items-center gap-3 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-gray-500 uppercase dark:border-white/10 dark:bg-gray-900 dark:text-gray-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Live preview
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-primary/25 bg-brand-primary/[0.07] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-primary">
+            <span
+              aria-hidden
+              className="size-1.5 rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to"
+            />
+            {t.eyebrow}
           </span>
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-white">
-            {heading}
+          <h2 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+            {lead ? (
+              <>
+                {lead}{" "}
+                <span className="bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to bg-clip-text text-transparent">
+                  {accent}
+                </span>
+              </>
+            ) : (
+              <span className="bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to bg-clip-text text-transparent">
+                {accent}
+              </span>
+            )}
           </h2>
           {canEmbed && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              <span className="hidden sm:inline">
-                Click the frame to browse the real site. Press Esc to come back
-                to this page.
-              </span>
-              <span className="sm:hidden">
-                Tap the button to open the real site in a new tab.
-              </span>
+            <p className="text-sm text-neutral-500 dark:text-neutral-400">
+              {t.description}
             </p>
           )}
         </div>
 
         {/* Controls */}
         <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
             <span className="hidden sm:inline">
-              {posterUrl ? "Home page" : "Live site"}
+              {posterUrl ? t.homePage : t.liveSite}
             </span>
             {canEmbed && isActive && (
               <button
-                className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-2.5 py-1 text-[11px] text-gray-600 transition-colors hover:text-gray-900 dark:border-white/15 dark:bg-white/5 dark:text-gray-300 dark:hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand-primary/25 bg-background-light px-2.5 py-1 text-[11px] font-semibold text-neutral-700 transition-colors hover:border-brand-primary/50 hover:text-brand-primary dark:bg-white/5 dark:text-neutral-200"
                 onClick={stopBrowsing}
                 type="button"
               >
                 <X aria-hidden="true" size={12} />
-                Exit frame
+                {t.exitFrame}
               </button>
             )}
           </div>
@@ -345,29 +358,35 @@ export default function LiveSitePreview({
           <div className="flex items-center gap-2">
             {canEmbed && (
               <div
-                aria-label="Preview size"
-                className="hidden items-center gap-0.5 rounded-lg border border-gray-200 bg-white p-1 sm:flex dark:border-white/10 dark:bg-gray-900"
+                aria-label={t.deviceLabel}
+                className="hidden items-center gap-0.5 rounded-full border border-black/10 bg-background-light p-1 sm:flex dark:border-white/10 dark:bg-white/[0.04]"
                 role="group"
               >
                 {DEVICES.map((item) => {
                   const Icon = item.icon;
                   const isCurrent = item.key === device;
+                  const itemLabel =
+                    item.key === "desktop"
+                      ? t.desktop
+                      : item.key === "tablet"
+                        ? t.tablet
+                        : t.mobile;
 
                   return (
                     <button
                       aria-pressed={isCurrent}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
                         isCurrent
-                          ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
-                          : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                          ? "bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to text-white shadow-[0_6px_16px_-6px_rgba(255,89,94,0.7)]"
+                          : "text-neutral-500 hover:text-brand-primary dark:text-neutral-400"
                       }`}
                       key={item.key}
                       onClick={() => setDevice(item.key)}
-                      title={`${item.label} view`}
+                      title={itemLabel}
                       type="button"
                     >
                       <Icon aria-hidden="true" size={13} />
-                      <span className="hidden md:inline">{item.label}</span>
+                      <span className="hidden md:inline">{itemLabel}</span>
                     </button>
                   );
                 })}
@@ -376,12 +395,12 @@ export default function LiveSitePreview({
 
             {url && (
               <a
-                className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-gradient-from to-brand-gradient-to px-3.5 py-2 text-xs font-bold text-white shadow-[0_8px_20px_-8px_rgba(255,89,94,0.65)] transition-transform hover:-translate-y-0.5"
                 href={url}
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                Visit live site
+                {t.visit}
                 <ArrowUpRight aria-hidden="true" size={14} />
               </a>
             )}
@@ -391,13 +410,19 @@ export default function LiveSitePreview({
         {/* Stage: browser window on desktop, device shell on tablet and mobile */}
         <div ref={stageRef} className="relative w-full">
           {isDesktop ? (
-            <BrowserFrame label={label} url={url}>
+            <BrowserFrame
+              addressFallback={t.addressFallback}
+              label={label}
+              openLabel={t.openNewTab}
+              openShortLabel={t.openShort}
+              url={url}
+            >
               {body}
             </BrowserFrame>
           ) : (
             <div className="flex justify-center">
               <div
-                className={`overflow-hidden bg-gray-900 shadow-[0_30px_80px_-20px_rgba(15,23,42,0.5)] ring-[10px] ring-gray-900 dark:ring-gray-700 ${
+                className={`overflow-hidden bg-gray-900 shadow-[0_30px_80px_-20px_rgba(255,89,94,0.45)] ring-[10px] ring-gray-900 dark:ring-gray-700 ${
                   device === "mobile" ? "rounded-[2.5rem]" : "rounded-[1.75rem]"
                 }`}
                 style={{ width: Math.round(deviceWidth * scale) }}
@@ -408,9 +433,8 @@ export default function LiveSitePreview({
           )}
         </div>
 
-        <p className="mt-3 text-center text-[11px] text-gray-400 sm:hidden dark:text-gray-500">
-          Small screens show a screenshot. Use &quot;Visit live site&quot; to
-          open the real page.
+        <p className="mt-3 text-center text-[11px] text-neutral-400 sm:hidden dark:text-neutral-500">
+          {t.smallScreenNote}
         </p>
       </Container>
     </section>

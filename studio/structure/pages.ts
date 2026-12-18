@@ -100,6 +100,31 @@ export const pages = (S: StructureBuilder) =>
             ),
           S.divider(),
 
+          S.listItem()
+            .title('Case Study Page')
+            .child(
+              S.list()
+                .title('Case Study Page')
+                .items([
+                  S.listItem()
+                    .title('Web Case Studies')
+                    .child(S.documentTypeList('webCaseStudy').title('Web Case Studies')),
+                  S.divider(),
+                  S.listItem()
+                    .title('Facebook Ad Case Studies')
+                    .child(
+                      S.documentTypeList('facebookAdCaseStudy').title(
+                        'Facebook Ad Case Studies'
+                      )
+                    ),
+                  S.divider(),
+                  S.listItem()
+                    .title('All Case Studies (Legacy)')
+                    .child(S.documentTypeList('caseStudy').title('All Case Studies')),
+                ])
+            ),
+
+
 
 
           services(S),

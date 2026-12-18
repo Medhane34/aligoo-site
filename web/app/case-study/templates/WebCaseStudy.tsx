@@ -1,120 +1,111 @@
-import CaseStudyCredits from "../CaseStudyCredits";
-import CaseStudyHero from "../CaseStudyHero";
-import CaseStudyImageGallery from "../CaseStudyImageGallery";
-import CaseStudyResults from "../CaseStudyResults";
-import CaseStudyStrategy from "../CaseStudyStrategy";
-import CaseStudyStrategyContent from "../CaseStudyStrategyContent";
-import CaseStudyTestimonial from "../CaseStudyTestimonial";
-import CaseStudyOverview from "../OverviewSection";
-import LiveSitePreview from "../components/LiveSitePreview";
+import type { Lang, WebCaseStudyData } from "@/content/webCaseStudy";
+import { getWebCaseStudyUi } from "@/lib/webCaseStudy";
 
-import type {
-  CaseStudyCoreData,
-  CaseStudyGoalData,
-  CaseStudyImageGalleryData,
-  CaseStudyOverviewData,
-  CaseStudyResultsData,
-  CaseStudyStrategyData,
-  CaseStudyTestimonialData,
-} from "@/types/CaseStudyTypes";
+import LiveSitePreview from "../components/LiveSitePreview";
+import CaseStudySectionNav, { type SectionNavItem } from "../web/CaseStudySectionNav";
+import WebCaseStudyApproach from "../web/WebCaseStudyApproach";
+import {
+  WebCaseStudyCredits,
+  WebCaseStudyCta,
+  WebCaseStudyTestimonial,
+} from "../web/WebCaseStudyClosing";
+import WebCaseStudyGallery from "../web/WebCaseStudyGallery";
+import WebCaseStudyGoal from "../web/WebCaseStudyGoal";
+import WebCaseStudyHero from "../web/WebCaseStudyHero";
+import WebCaseStudyOverview from "../web/WebCaseStudyOverview";
+import WebCaseStudyResults from "../web/WebCaseStudyResults";
 
 interface WebCaseStudyProps {
-  coreData: CaseStudyCoreData;
-  overviewData: CaseStudyOverviewData | null;
-  goalData: CaseStudyGoalData | null;
-  strategyData: CaseStudyStrategyData | null;
-  imageGalleryData: CaseStudyImageGalleryData | null;
-  resultsData: CaseStudyResultsData | null;
-  testimonialData: CaseStudyTestimonialData | null;
+  data: WebCaseStudyData;
+  lang: Lang;
 }
 
 /**
- * Web Design layout: light hero, then the scrollable live site frame,
- * then the story, the screens, and the measured results.
+ * Web Design layout: brand hero with the browser mockup, the live site frame,
+ * then the story, alternating build steps, gallery, results, testimonial,
+ * team, and a closing call to action.
  */
-export default function WebCaseStudy({
-  coreData,
-  overviewData,
-  goalData,
-  strategyData,
-  imageGalleryData,
-  resultsData,
-  testimonialData,
-}: WebCaseStudyProps) {
-  const preview = coreData.liveSitePreview;
+export default function WebCaseStudy({ data, lang }: WebCaseStudyProps) {
+  const ui = getWebCaseStudyUi(lang);
+  const c = data.content;
+  const preview = data.liveSitePreview;
+
+  const showPreview =
+    Boolean(data.liveSiteUrl && preview?.useLiveFrame !== false) ||
+    Boolean(preview?.screenshotUrl);
+
+  const showOverview = Boolean(
+    c.overview.title || c.overview.description || c.overview.imageUrl,
+  );
+  const showGoal = Boolean(c.goal.title || c.goal.body);
+  const showApproach = Boolean(
+    c.approach.heading || c.approach.intro || c.approach.blocks.length > 0,
+  );
+  const showGallery = Boolean(
+    c.gallery.heading || c.gallery.description || c.gallery.images.length > 0,
+  );
+  const showResults = Boolean(
+    c.results.heading || c.results.body || c.results.stats.length > 0,
+  );
+  const showTestimonial = Boolean(
+    c.testimonial?.quote && c.testimonial?.authorName,
+  );
+  const showTeam =
+    data.teamMembers.length > 0 || data.techStack.length > 0;
+
+  const navItems: SectionNavItem[] = [
+    ...(showPreview ? [{ id: "live-preview", label: ui.nav.preview }] : []),
+    ...(showOverview ? [{ id: "overview", label: ui.nav.overview }] : []),
+    ...(showGoal ? [{ id: "goal", label: ui.nav.goal }] : []),
+    ...(showApproach ? [{ id: "approach", label: ui.nav.approach }] : []),
+    ...(showGallery ? [{ id: "screens", label: ui.nav.screens }] : []),
+    ...(showResults ? [{ id: "results", label: ui.nav.results }] : []),
+    ...(showTestimonial
+      ? [{ id: "testimonial", label: ui.nav.testimonial }]
+      : []),
+    ...(showTeam ? [{ id: "team", label: ui.nav.team }] : []),
+  ];
 
   return (
     <>
-      <CaseStudyHero
-        browserLabel={preview?.browserLabel}
-        clientName={coreData.clientName}
-        excerpt={coreData.excerpt}
-        liveSiteUrl={coreData.liveSiteUrl}
-        mainImageUrl={coreData.mainImage}
-        projectDuration={coreData.projectDuration}
-        servicesList={coreData.servicesList}
-        subtitle={coreData.service?.name}
-        title={coreData.title}
-        variant="web"
-      />
+      <WebCaseStudyHero data={data} lang={lang} ui={ui} />
 
-      <main className="relative">
-        {/* Live site inside a browser frame */}
-        <LiveSitePreview
-          heading="Explore the live site"
-          label={preview?.browserLabel}
-          posterAlt={preview?.screenshotAlt}
-          posterUrl={preview?.screenshotUrl}
-          url={coreData.liveSiteUrl}
-          useLiveFrame={preview?.useLiveFrame !== false}
-        />
+      <CaseStudySectionNav items={navItems} label={ui.nav.label} />
 
-        {/* Overview */}
-        <div id="case-study-details">
-          {overviewData && (
-            <CaseStudyOverview
-              heroImageAlt={overviewData.heroImageAlt}
-              heroImageUrl={overviewData.heroImageUrl}
-              overviewDescription={overviewData.overviewDescription}
-              overviewTitle={overviewData.overviewTitle}
-            />
-          )}
-        </div>
-
-        {/* Goals */}
-        {goalData && (
-          <CaseStudyStrategy
-            goalBody={goalData.goalBody}
-            goalTitle={goalData.goalTitle}
+      <main
+        className={`relative ${lang === "am" ? "font-amharicBody" : ""}`}
+      >
+        {showPreview && (
+          <LiveSitePreview
+            copy={ui.preview}
+            heading={ui.preview.heading}
+            label={preview?.browserLabel}
+            posterAlt={preview?.screenshotAlt}
+            posterUrl={preview?.screenshotUrl}
+            url={data.liveSiteUrl}
+            useLiveFrame={preview?.useLiveFrame !== false}
           />
         )}
 
-        {/* What we built */}
-        {strategyData && (
-          <CaseStudyStrategyContent strategyData={strategyData} />
+        {showOverview && <WebCaseStudyOverview data={data} ui={ui} />}
+
+        {showGoal && <WebCaseStudyGoal goal={c.goal} ui={ui} />}
+
+        {showApproach && (
+          <WebCaseStudyApproach approach={c.approach} ui={ui} />
         )}
 
-        {/* Screens */}
-        {imageGalleryData && (
-          <CaseStudyImageGallery imageGalleryData={imageGalleryData} />
+        {showGallery && <WebCaseStudyGallery gallery={c.gallery} ui={ui} />}
+
+        {showResults && <WebCaseStudyResults results={c.results} ui={ui} />}
+
+        {showTestimonial && (
+          <WebCaseStudyTestimonial testimonial={c.testimonial} ui={ui} />
         )}
 
-        {/* Performance and results */}
-        {resultsData && <CaseStudyResults resultsData={resultsData} />}
+        <WebCaseStudyCredits data={data} ui={ui} />
 
-        {/* Testimonial */}
-        {testimonialData && (
-          <CaseStudyTestimonial
-            rating={testimonialData.rating}
-            testimonialData={testimonialData}
-          />
-        )}
-
-        {/* Stack, team and live link */}
-        <CaseStudyCredits
-          teamMembers={coreData.teamMembers}
-          techStack={coreData.techStack}
-        />
+        <WebCaseStudyCta lang={lang} ui={ui} />
       </main>
     </>
   );

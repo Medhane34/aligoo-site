@@ -17,6 +17,7 @@ export interface FeaturedCaseStudyProps {
   clientName?: string;
   serviceName?: string;
   stats?: FeaturedStat[];
+  lang?: "en" | "am";
 }
 
 export default function FeaturedCaseStudy({
@@ -29,9 +30,10 @@ export default function FeaturedCaseStudy({
   clientName,
   serviceName,
   stats = [],
+  lang = "en",
 }: FeaturedCaseStudyProps) {
   const shouldReduceMotion = useReducedMotion();
-  const caseStudyHref = `/case-study/${slug}`;
+  const caseStudyHref = `/${lang}/case-study/${slug}`;
   const displayService = serviceName?.replace(/[-_]+/g, " ").trim();
   const addressBar = `aligoo-digital.agency/case-study/${slug ?? ""}`;
 

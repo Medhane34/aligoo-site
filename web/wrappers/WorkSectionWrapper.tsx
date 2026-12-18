@@ -5,7 +5,11 @@ import WorkSection from "@/app/[lang]/works/WorkSection";
 // and paginate without calling Sanity from the browser.
 const ALL_CASE_STUDIES_LIMIT = 100;
 
-export default async function WorkSectionWrapper() {
+export default async function WorkSectionWrapper({
+  lang = "en",
+}: {
+  lang?: "en" | "am";
+}) {
   const POSTS_PER_PAGE = 6;
 
   const caseStudies = await fetchCaseStudies(ALL_CASE_STUDIES_LIMIT, 0);
@@ -15,6 +19,10 @@ export default async function WorkSectionWrapper() {
   }
 
   return (
-    <WorkSection caseStudies={caseStudies} postsPerPage={POSTS_PER_PAGE} />
+    <WorkSection
+      caseStudies={caseStudies}
+      lang={lang}
+      postsPerPage={POSTS_PER_PAGE}
+    />
   );
 }

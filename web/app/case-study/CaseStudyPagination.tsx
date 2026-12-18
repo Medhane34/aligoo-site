@@ -1,96 +1,93 @@
-// components/case-studies/CaseStudyPagination.tsx
 "use client";
-import React from "react";
-import Link from "next/link"; // Import Next.js Link component for client-side navigation
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"; // Import icons
 
-import { CaseStudyPaginationData } from "@/types/CaseStudyTypes"; // Import the type for pagination data
+import Link from "next/link";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 
-// Define the props interface for the component
+import type { CaseStudyPaginationData } from "@/types/CaseStudyTypes";
+import { webCaseStudyUi, type Lang } from "@/content/webCaseStudy";
+
 interface CaseStudyPaginationProps {
   paginationData: CaseStudyPaginationData;
+  lang?: Lang;
 }
 
 export default function CaseStudyPagination({
   paginationData,
+  lang = "en",
 }: CaseStudyPaginationProps) {
-  // Destructure the data for easier access
   const { previousCaseStudy, nextCaseStudy } = paginationData;
+  const ui = (webCaseStudyUi[lang] ?? webCaseStudyUi.en).pagination;
+  const base = `/${lang}/case-study`;
 
   return (
-    <nav className="py-12 px-4 sm:px-6 lg:px-8 bg-brand-primary border-t border-gray-200 text-white">
-      <div className="max-w-(--breakpoint-xl) mx-auto flex justify-between items-center">
-        {/* Previous Case Study Link/Disabled State */}
+    <nav
+      aria-label={ui.label}
+      className="border-t border-brand-primary/10 bg-background-light py-10 dark:bg-background-dark"
+    >
+      <div className="container mx-auto grid gap-3 px-4 sm:grid-cols-2">
         {previousCaseStudy ? (
           <Link
-            className="group flex items-center gap-2 text-left"
-            href={`/case-study/${previousCaseStudy.slug}`}
+            className="group flex items-center gap-4 rounded-2xl border border-brand-primary/15 bg-background-light/60 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-primary/40 hover:shadow-[0_18px_44px_-26px_rgba(255,89,94,0.55)] dark:bg-white/[0.03]"
+            href={`${base}/${previousCaseStudy.slug}`}
           >
-            <ChevronLeftIcon
-              aria-hidden="true"
-              className="h-5 w-5 text-gray-400 group-hover:text-blue-600 transition-colors"
-            />
-            <div>
-              <p className="text-sm text-gray-500 group-hover:text-gray-700 transition-colors">
-                Previous Case Study
-              </p>
-              <h3 className="text-base sm:text-lg font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-brand-primary/20 text-brand-primary transition-colors group-hover:bg-gradient-to-br group-hover:from-brand-gradient-from group-hover:to-brand-gradient-to group-hover:text-white">
+              <ChevronLeftIcon aria-hidden="true" className="size-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-brand-primary">
+                {ui.previous}
+              </span>
+              <span className="mt-1 block truncate text-sm font-bold text-foreground sm:text-base">
                 {previousCaseStudy.title}
-              </h3>
-            </div>
+              </span>
+            </span>
           </Link>
         ) : (
-          // Render a disabled-like div if there's no previous case study
-          <div className="w-auto opacity-50 cursor-not-allowed">
-            <div className="flex items-center gap-2 text-left">
-              <ChevronLeftIcon
-                aria-hidden="true"
-                className="h-5 w-5 text-gray-300"
-              />
-              <div>
-                <p className="text-sm text-gray-400">Previous Case Study</p>
-                <h3 className="text-base sm:text-lg font-semibold text-gray-500">
-                  No previous
-                </h3>
-              </div>
-            </div>
+          <div className="flex items-center gap-4 rounded-2xl border border-black/5 p-4 opacity-60 dark:border-white/10">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-black/10 text-neutral-400 dark:border-white/10">
+              <ChevronLeftIcon aria-hidden="true" className="size-5" />
+            </span>
+            <span>
+              <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+                {ui.previous}
+              </span>
+              <span className="mt-1 block text-sm font-semibold text-neutral-500 dark:text-neutral-400">
+                {ui.nonePrevious}
+              </span>
+            </span>
           </div>
         )}
 
-        {/* Next Case Study Link/Disabled State */}
         {nextCaseStudy ? (
           <Link
-            className="group flex items-center gap-2 text-right ml-auto"
-            href={`/case-study/${nextCaseStudy.slug}`}
+            className="group flex items-center justify-end gap-4 rounded-2xl border border-brand-primary/15 bg-background-light/60 p-4 text-right transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-primary/40 hover:shadow-[0_18px_44px_-26px_rgba(255,89,94,0.55)] dark:bg-white/[0.03]"
+            href={`${base}/${nextCaseStudy.slug}`}
           >
-            <div>
-              <p className="text-sm group-hover:text-gray-300 transition-colors">
-                Next Case Study
-              </p>
-              <h3 className="text-base sm:text-lg font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">
+            <span className="min-w-0">
+              <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-brand-primary">
+                {ui.next}
+              </span>
+              <span className="mt-1 block truncate text-sm font-bold text-foreground sm:text-base">
                 {nextCaseStudy.title}
-              </h3>
-            </div>
-            <ChevronRightIcon
-              aria-hidden="true"
-              className="h-5 w-5 text-blue-400 group-hover:text-blue-600 transition-colors"
-            />
+              </span>
+            </span>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-brand-primary/20 text-brand-primary transition-colors group-hover:bg-gradient-to-br group-hover:from-brand-gradient-from group-hover:to-brand-gradient-to group-hover:text-white">
+              <ChevronRightIcon aria-hidden="true" className="size-5" />
+            </span>
           </Link>
         ) : (
-          // Render a disabled-like div if there's no next case study
-          <div className="w-auto ml-auto opacity-80 cursor-not-allowed">
-            <div className="flex items-center gap-2 text-right">
-              <div>
-                <p className="text-sm text-gray-400">Next Case Study</p>
-                <h3 className="text-base sm:text-lg font-semibold text-gray-500">
-                  No next
-                </h3>
-              </div>
-              <ChevronRightIcon
-                aria-hidden="true"
-                className="h-5 w-5 text-gray-100"
-              />
-            </div>
+          <div className="flex items-center justify-end gap-4 rounded-2xl border border-black/5 p-4 text-right opacity-60 dark:border-white/10">
+            <span>
+              <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+                {ui.next}
+              </span>
+              <span className="mt-1 block text-sm font-semibold text-neutral-500 dark:text-neutral-400">
+                {ui.noneNext}
+              </span>
+            </span>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-black/10 text-neutral-400 dark:border-white/10">
+              <ChevronRightIcon aria-hidden="true" className="size-5" />
+            </span>
           </div>
         )}
       </div>

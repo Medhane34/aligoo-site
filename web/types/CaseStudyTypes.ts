@@ -26,6 +26,8 @@ export interface CaseStudyCoreData {
   publishedAt: string; // ISO date string
   excerpt?: string; // Short description or excerpt
   clientName?: string;
+  goalsSummary?: string;
+  challengeSummary?: string;
   template?: string; // "auto" | "web-design" | "facebook-ads" | "general"
   service?: {
     name: string; // Service name, e.g., "Facebook Ads"

@@ -56,6 +56,11 @@ import author from "./author";
 import siteSettings from "./siteSettings";
 import { tgPromotionType } from "./tgPromotionType";
 import { webCarePage, webCareLocale } from "./webCare/webCarePage";
+import { webCaseStudy, webCaseStudyLocale } from "./caseStudy/webCaseStudy";
+import {
+  facebookAdCaseStudy,
+  facebookAdCaseStudyLocale,
+} from "./caseStudy/facebookAdCaseStudy";
 
 export const schemaTypes = [blockContent, tip, serviceType, caseStudyType, markdownTable, promotionBlock, checklistBlock, youtubeVideo
    // home page 
@@ -75,6 +80,9 @@ export const schemaTypes = [blockContent, tip, serviceType, caseStudyType, markd
    siteSettings, tgPromotionType,
    // Web Care page
    webCarePage, webCareLocale,
+   // Case Study pages
+   webCaseStudy, webCaseStudyLocale,
+   facebookAdCaseStudy, facebookAdCaseStudyLocale,
    // Reader feedback
    feedbackVote
 ];

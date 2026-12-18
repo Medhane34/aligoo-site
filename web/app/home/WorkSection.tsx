@@ -137,7 +137,7 @@ export default function WorkSection({ casestudyPosts }: HomeCaseStudyWrapper) {
                 >
                   <Link
                     className="block h-full"
-                    href={`/case-study/${study.slug}`}
+                    href={`/en/case-study/${study.slug}`}
                   >
                     <CardMolecule
                       className={`relative ${heightClass} w-full group p-0 overflow-hidden border-0`}

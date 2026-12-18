@@ -86,7 +86,7 @@ export default async function WorksPage({
       </Container>
       <WorksResultsWrapper lang={lang} />
       <div className="section-deferred" id="our-work-section">
-        <WorkSectionWrapper />
+        <WorkSectionWrapper lang={lang} />
       </div>
 
       <div className="section-deferred">

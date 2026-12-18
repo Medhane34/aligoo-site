@@ -1,20 +1,23 @@
-// components/ScrollProgress.tsx
 "use client";
-import { motion, useScroll } from "framer-motion";
+
+import { motion, useScroll, useSpring } from "framer-motion";
 
 export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   return (
-    <div className="fixed top-[0px] left-0 right-0 h-2 bg-muted/20 z-40">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] bg-transparent"
+    >
       <motion.div
-        className="h-full bg-linear-to-b from-primary to-secondary shadow-sm"
-        initial={{ scaleX: 0 }}
-        style={{
-          scaleX: scrollYProgress,
-          transformOrigin: "0%",
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        className="h-full origin-left bg-gradient-to-r from-brand-gradient-from via-brand-primary to-brand-gradient-to shadow-[0_0_12px_rgba(255,89,94,0.6)]"
+        style={{ scaleX }}
       />
     </div>
   );

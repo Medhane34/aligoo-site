@@ -53,11 +53,13 @@ type CaseStudy = {
 interface WorkSectionProps {
   caseStudies: CaseStudy[];
   postsPerPage: number;
+  lang?: "en" | "am";
 }
 
 export default function WorkSection({
   caseStudies,
   postsPerPage,
+  lang = "en",
 }: WorkSectionProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedFilter, setSelectedFilter] = useState("All Services");
@@ -206,7 +208,7 @@ export default function WorkSection({
             <Link
               key={study._id}
               className="block h-full"
-              href={`/case-study/${study.slug}`}
+              href={`/${lang}/case-study/${study.slug}`}
             >
               <CardMolecule
                 animate={false}

@@ -82,7 +82,6 @@ export default (S: StructureBuilder) =>
             )
         ),
 
-      S.documentTypeListItem('caseStudy').title('Case Studies'),
       S.documentTypeListItem('category').title('Categories'),
       S.divider(),
 

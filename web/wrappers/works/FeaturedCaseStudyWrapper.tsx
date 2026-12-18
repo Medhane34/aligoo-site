@@ -17,6 +17,7 @@ export default async function FeaturedCaseStudyWrapper({
       excerpt={lang === "am" ? data.excerpt_am : data.excerpt_en}
       imageAlt={data.imageAlt}
       imageUrl={data.imageUrl}
+      lang={lang}
       serviceName={data.serviceName}
       slug={data.slug}
       stats={data.stats}
